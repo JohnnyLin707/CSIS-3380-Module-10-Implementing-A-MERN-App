@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="基于 Module 10 代码与 PDF 整理的 MERN Todo 项目编程顺序中文教程，包含从静态页面到完整 CRUD 与 Vercel 部署的步骤。" />
+  <title>MERN Todo 项目编程顺序中文教程 | CSIS 3380 Module 10</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --ink: #1f2937;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --brand: #2563eb;
+      --brand-dark: #1e40af;
+      --accent: #0ea5e9;
+      --green: #059669;
+      --amber: #d97706;
+      --red: #dc2626;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --radius: 16px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.75;
+    }
+
+    a { color: var(--brand); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 272px minmax(0, 1fr);
+      gap: 32px;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 28px 24px 72px;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 24px;
+      align-self: start;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      max-height: calc(100vh - 48px);
+      overflow: auto;
+    }
+
+    .sidebar h2 {
+      font-size: 0.95rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0 0 12px;
+    }
+
+    .sidebar ol {
+      list-style: none;
+      counter-reset: toc;
+      padding: 0;
+      margin: 0;
+    }
+
+    .sidebar li {
+      counter-increment: toc;
+      margin: 4px 0;
+    }
+
+    .sidebar a {
+      display: flex;
+      gap: 10px;
+      align-items: baseline;
+      padding: 7px 9px;
+      border-radius: 9px;
+      color: var(--ink);
+      font-size: 0.92rem;
+    }
+
+    .sidebar a::before {
+      content: counter(toc, decimal-leading-zero);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--brand);
+      min-width: 20px;
+    }
+
+    .sidebar a:hover,
+    .sidebar a.active {
+      background: #eff6ff;
+      text-decoration: none;
+      color: var(--brand-dark);
+    }
+
+    main { min-width: 0; }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 55%, #0ea5e9 100%);
+      color: #fff;
+      border-radius: 24px;
+      padding: 48px 44px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 320px;
+      height: 320px;
+      right: -110px;
+      top: -130px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 {
+      margin: 0 0 14px;
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      max-width: 760px;
+      margin: 0;
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 1.05rem;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 26px;
+    }
+
+    .chip {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 0.85rem;
+    }
+
+    section {
+      margin-top: 34px;
+      scroll-margin-top: 24px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .section-no {
+      flex: 0 0 auto;
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 11px;
+      background: #eff6ff;
+      color: var(--brand);
+      font-family: var(--mono);
+      font-weight: 700;
+    }
+
+    h2.section-title {
+      margin: 0;
+      font-size: 1.55rem;
+      letter-spacing: -0.01em;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+
+    .card + .card { margin-top: 18px; }
+
+    h3 {
+      margin: 0 0 10px;
+      font-size: 1.12rem;
+    }
+
+    h4 {
+      margin: 20px 0 8px;
+      font-size: 1rem;
+      color: var(--brand-dark);
+    }
+
+    p { margin: 0 0 12px; }
+
+    ul, ol { padding-left: 22px; }
+    li { margin: 5px 0; }
+
+    .note {
+      border-left: 4px solid var(--accent);
+      background: #f0f9ff;
+      padding: 13px 16px;
+      border-radius: 0 10px 10px 0;
+      margin: 16px 0;
+    }
+
+    .note.warn {
+      border-color: var(--amber);
+      background: #fffbeb;
+    }
+
+    .note.danger {
+      border-color: var(--red);
+      background: #fef2f2;
+    }
+
+    .note.ok {
+      border-color: var(--green);
+      background: #ecfdf5;
+    }
+
+    .grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+    .mini {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      padding: 16px;
+    }
+
+    .mini strong {
+      display: block;
+      color: var(--brand-dark);
+      margin-bottom: 4px;
+    }
+
+    .mini span { color: var(--muted); font-size: 0.9rem; }
+
+    .timeline {
+      position: relative;
+      margin: 0;
+      padding: 0 0 0 30px;
+      list-style: none;
+    }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 9px;
+      top: 8px;
+      bottom: 8px;
+      width: 2px;
+      background: linear-gradient(var(--brand), var(--accent));
+    }
+
+    .timeline li {
+      position: relative;
+      margin: 0 0 16px;
+      padding: 14px 16px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+
+    .timeline li::before {
+      content: "";
+      position: absolute;
+      left: -27px;
+      top: 20px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--brand);
+      box-shadow: 0 0 0 4px #dbeafe;
+    }
+
+    .timeline b { color: var(--brand-dark); }
+
+    .tag {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: var(--muted);
+      margin-left: 6px;
+    }
+
+    .tag.server { background: #ecfdf5; color: var(--green); }
+    .tag.client { background: #eff6ff; color: var(--brand); }
+    .tag.deploy { background: #fffbeb; color: var(--amber); }
+
+    .code-wrap {
+      position: relative;
+      margin: 14px 0 18px;
+    }
+
+    .code-label {
+      position: absolute;
+      top: 9px;
+      left: 14px;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: #94a3b8;
+      pointer-events: none;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 7px;
+      right: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(15, 23, 42, 0.55);
+      color: #e2e8f0;
+      border-radius: 7px;
+      padding: 4px 9px;
+      font-size: 0.72rem;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover { background: rgba(15, 23, 42, 0.8); }
+
+    pre {
+      margin: 0;
+      padding: 34px 16px 16px;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 12px;
+      overflow: auto;
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      line-height: 1.65;
+    }
+
+    code { font-family: var(--mono); }
+
+    p code,
+    li code,
+    td code,
+    th code {
+      background: #f1f5f9;
+      color: #b91c1c;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 0.88em;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      margin: 14px 0 18px;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 0.92rem;
+      background: var(--surface);
+    }
+
+    th, td {
+      text-align: left;
+      padding: 11px 13px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    th {
+      background: #f8fafc;
+      color: #334155;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    details {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin: 10px 0;
+      background: #fff;
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--brand-dark);
+    }
+
+    details[open] summary { margin-bottom: 10px; }
+
+    .checklist {
+      list-style: none;
+      padding: 0;
+    }
+
+    .checklist li {
+      position: relative;
+      padding-left: 28px;
+    }
+
+    .checklist li::before {
+      content: "☐";
+      position: absolute;
+      left: 0;
+      color: var(--brand);
+      font-size: 1.1rem;
+    }
+
+    .footer {
+      margin-top: 44px;
+      padding: 24px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.88rem;
+      text-align: center;
+    }
+
+    .back-top {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: none;
+      background: var(--brand);
+      color: #fff;
+      font-size: 1.1rem;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .back-top.show { opacity: 1; pointer-events: auto; }
+
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; padding-top: 16px; }
+      .sidebar { position: static; max-height: none; }
+      .sidebar ol { display: flex; flex-wrap: wrap; gap: 4px; }
+      .sidebar a { padding: 5px 8px; font-size: 0.82rem; }
+      .grid.three { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .hero { padding: 34px 24px; border-radius: 18px; }
+      .grid.two { grid-template-columns: 1fr; }
+      .card { padding: 18px; }
+      .section-title { font-size: 1.3rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar" aria-label="目录">
+      <h2>目录</h2>
+      <ol>
+        <li><a href="#conclusion">结论：先后顺序</a></li>
+        <li><a href="#evidence">依据：代码与 PDF 对照</a></li>
+        <li><a href="#setup">环境与依赖</a></li>
+        <li><a href="#backend">后端 API 先行</a></li>
+        <li><a href="#frontend">前端七步实现</a></li>
+        <li><a href="#enhance">扩展：行内编辑</a></li>
+        <li><a href="#switch">阶段切换与测试</a></li>
+        <li><a href="#deploy">部署顺序</a></li>
+        <li><a href="#issues">常见问题</a></li>
+        <li><a href="#reference">文件速查</a></li>
+      </ol>
+    </aside>
+
+    <main>
+      <header class="hero">
+        <span class="eyebrow">CSIS 3380 · Module 10 · MERN</span>
+        <h1>MERN Todo 项目<br />编程顺序中文教程</h1>
+        <p>根据工作区中的 <strong>MERN Example Step-by-Step- Vite</strong> 代码、<strong>ToDo MERN-TUTORIAL.pdf</strong> 和 <strong>Go-Live-on-Vercel-Deploy-the-Book-Store.pdf</strong> 整理。重点不是“文件按什么名字排列”，而是“每一步依赖前一步什么能力”。</p>
+        <div class="hero-meta">
+          <span class="chip">React 19 + Vite 7</span>
+          <span class="chip">Express 5 + Mongoose 8</span>
+          <span class="chip">Axios + Bootstrap 5</span>
+          <span class="chip">完整 CRUD → Vercel 上线</span>
+        </div>
+      </header>
+
+      <section id="conclusion">
+        <div class="section-head">
+          <span class="section-no">01</span>
+          <h2 class="section-title">结论：这个项目应该按什么顺序做</h2>
+        </div>
+        <div class="card">
+          <p>教程 PDF 的<strong>学习顺序</strong>从“静态假数据”开始，这是为了先讲 React 基础；但从<strong>可运行顺序</strong>看，<code>1.2</code> 一出现 Axios 请求，后端 API 和 MongoDB 就必须已经可用。因此实际编程应按下面的依赖链推进：</p>
+          <ol class="timeline">
+            <li><b>0. 环境准备</b><span class="tag">setup</span><br />安装 Node.js、MongoDB（本地或 Atlas），分别在 <code>backend/</code> 与 <code>myapp/</code> 执行 <code>npm install</code>。</li>
+            <li><b>1. 后端 API</b><span class="tag server">backend</span><br />先写 <code>backend/server.js</code>：连接数据库、定义 <code>Task</code> 模型、开启 CORS/JSON 解析、实现 5 个 REST 接口。</li>
+            <li><b>2. 静态列表</b><span class="tag client">1.1</span><br /><code>simpletodolist1.jsx</code>：用本地数组 <code>a–e</code> 练习组件拆分、props 与 <code>.map()</code>。</li>
+            <li><b>3. 读取真实数据</b><span class="tag client">1.2</span><br /><code>simpletodolist2.jsx</code>：<code>useState</code> + <code>useEffect</code> + Axios <code>GET /api/tasks/</code>。</li>
+            <li><b>4. 删除</b><span class="tag client">1.3</span><br /><code>simpletodolist3.jsx</code>：按钮传 id 给父组件，发送 DELETE，并用 <code>filter()</code> 立即更新界面。</li>
+            <li><b>5. 路由与导航</b><span class="tag client">2.1</span><br /><code>navbar.jsx</code> + <code>simpletodolist4.jsx</code> + <code>createtask1.jsx</code>：<code>BrowserRouter</code> 连接 <code>/</code> 与 <code>/create</code>。</li>
+            <li><b>6. 表单逻辑</b><span class="tag client">2.2</span><br /><code>createtask2.jsx</code>：受控输入、<code>e.preventDefault()</code>、组装 <code>{ activity }</code> 并先打印验证。</li>
+            <li><b>7. 创建</b><span class="tag client">2.3</span><br /><code>createtask3.jsx</code>：Axios <code>POST /api/tasks/add</code>，成功后回到首页。</li>
+            <li><b>8. 编辑 / 更新</b><span class="tag client">3</span><br /><code>simpletodolist5.jsx</code> + <code>edittask1.jsx</code>：动态路由 <code>/update/:id</code>，GET 回填、PUT 提交，完成 CRUD。</li>
+            <li><b>9. 可选增强</b><span class="tag client">3+</span><br /><code>simpletodolist6.jsx</code> + <code>App3-2.jsx</code>：列表内行内编辑，不跳转页面。</li>
+            <li><b>10. 测试与部署</b><span class="tag deploy">deploy</span><br />先本地逐项验收，再按“生产构建 → Atlas → GitHub → API 项目 → 前端项目 → 线上测试 → git push 更新”的顺序上线。</li>
+          </ol>
+          <div class="note ok"><strong>一句话记忆：</strong>先让“数据能从数据库流到页面”，再逐步加入 Write（DELETE → POST → PUT），最后才处理多页面与部署配置。</div>
+        </div>
+      </section>
+
+      <section id="evidence">
+        <div class="section-head">
+          <span class="section-no">02</span>
+          <h2 class="section-title">依据：代码与 PDF 是怎么对应上的</h2>
+        </div>
+        <div class="card">
+          <p>顺序不是凭感觉排的，而是由三类证据交叉确认：</p>
+          <div class="grid three">
+            <div class="mini"><strong>App 文件的 import 链</strong><span><code>App1-1</code> → <code>App1-2</code> → <code>App1-3</code> → <code>App2-1</code> → <code>App2-2</code> → <code>App2-3</code> → <code>App3</code>，每版只替换一个新组件。</span></div>
+            <div class="mini"><strong>组件的 API 调用</strong><span>组件从“无网络请求”，逐步出现 GET、DELETE、POST，最后出现按 id 的 GET/PUT。</span></div>
+            <div class="mini"><strong>PDF 的 File Reference Guide</strong><span>教程第 18–19 页明确列出阶段号、App 文件、组件文件和 <code>main.jsx</code> 的切换方法。</span></div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>阶段</th><th>App 文件</th><th>组件文件</th><th>新增能力</th><th>对应后端接口</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>1.1</td><td><code>App1-1.jsx</code></td><td><code>simpletodolist1.jsx</code></td><td>静态数据 + 表格 + props</td><td>无</td></tr>
+                <tr><td>1.2</td><td><code>App1-2.jsx</code></td><td><code>simpletodolist2.jsx</code></td><td>useState / useEffect / Axios</td><td><code>GET /api/tasks/</code></td></tr>
+                <tr><td>1.3</td><td><code>App1-3.jsx</code></td><td><code>simpletodolist3.jsx</code></td><td>删除 + 乐观更新</td><td><code>DELETE /api/tasks/delete/:id</code></td></tr>
+                <tr><td>2.1</td><td><code>App2-1.jsx</code></td><td><code>simpletodolist4.jsx</code>、<code>createtask1.jsx</code>、<code>navbar.jsx</code></td><td>路由与导航、受控表单 UI</td><td>GET / DELETE（沿用）</td></tr>
+                <tr><td>2.2</td><td><code>App2-2.jsx</code></td><td><code>createtask2.jsx</code></td><td>提交事件、阻止刷新、打印数据</td><td>无（仅调试）</td></tr>
+                <tr><td>2.3</td><td><code>App2-3.jsx</code></td><td><code>createtask3.jsx</code></td><td>真正创建任务</td><td><code>POST /api/tasks/add</code></td></tr>
+                <tr><td>3（最终）</td><td><code>App3.jsx</code> / <code>App.jsx</code></td><td><code>simpletodolist5.jsx</code>、<code>edittask1.jsx</code></td><td>编辑页 + 动态路由，完整 CRUD</td><td><code>GET /:id</code>、<code>PUT /update/:id</code></td></tr>
+                <tr><td>3（增强）</td><td><code>App3-2.jsx</code></td><td><code>simpletodolist6.jsx</code></td><td>列表内行内编辑</td><td><code>PUT /update/:id</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="note"><strong>当前状态：</strong><code>src/main.jsx</code> 导入的是 <code>./App.jsx</code>，而 <code>App.jsx</code> 的内容与最终版 <code>App3.jsx</code> 一致，即项目停留在“完整 CRUD”版本；<code>App3-2.jsx</code> 是额外增强版，未默认启用。</div>
+        </div>
+      </section>
+
+      <section id="setup">
+        <div class="section-head">
+          <span class="section-no">03</span>
+          <h2 class="section-title">环境与依赖</h2>
+        </div>
+        <div class="card">
+          <p>代码里的版本来自 <code>package.json</code>，建议按此准备环境：</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>位置</th><th>依赖</th><th>作用</th></tr></thead>
+              <tbody>
+                <tr><td rowspan="4"><code>myapp/</code>（前端）</td><td>React 19.1.0 / React DOM</td><td>组件与 UI 渲染</td></tr>
+                <tr><td>React Router DOM 7.7.1</td><td>客户端路由</td></tr>
+                <tr><td>Axios 1.11.0</td><td>调用后端 REST API</td></tr>
+                <tr><td>Bootstrap 5.3.7 / Vite 7.0.4</td><td>样式与开发/构建服务器</td></tr>
+                <tr><td rowspan="3"><code>backend/</code>（后端）</td><td>Express 5.1.0</td><td>HTTP 服务与路由</td></tr>
+                <tr><td>Mongoose 8.20.0</td><td>MongoDB 数据模型</td></tr>
+                <tr><td>Cors 2.8.5</td><td>允许 5173 端口前端跨域访问</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="code-wrap">
+            <span class="code-label">bash · 本地启动两个终端</span>
+            <button class="copy-btn" type="button">复制</button>
+            <pre><code># 终端 1：后端 API（默认 http://localhost:3000）
+cd backend
+npm install
+npm start
+
+# 终端 2：前端 Vite（默认 http://localhost:5173）
+cd myapp
+npm install
+npm run dev</code></pre>
+          </div>
+          <div class="note warn">先确认 MongoDB 已启动。当前 <code>server.js</code> 硬编码连接 <code>mongodb://localhost:27017/Activity</code>；如果用 Atlas，必须先改成连接字符串或环境变量，否则后端会停在连接失败处，前端第 1.2 步就拿不到数据。</div>
+        </div>
+      </section>
+
+      <section id="backend">
+        <div class="section-head">
+          <span class="section-no">04</span>
+          <h2 class="section-title">后端 API 先行：server.js 的组成</h2>
+        </div>
+        <div class="card">
+          <p><code>backend/server.js</code> 虽然只有一个文件，但分成四块，顺序本身就是后端编程顺序：</p>
+          <ol>
+            <li><strong>导入与初始化</strong>：<code>express()</code>、<code>app.use(cors())</code>、<code>app.use(express.json())</code>，端口取 <code>process.env.PORT || 3000</code>。</li>
+            <li><strong>数据库连接</strong>：<code>mongoose.connect()</code> 成功后才调用 <code>app.listen()</code>，避免“服务起来了但数据库没连上”。</li>
+            <li><strong>数据模型</strong>：<code>taskSchema</code> 只有一个必填字段 <code>activity: String</code>；<code>mongoose.model('Task', schema)</code> 对应 <code>tasks</code> 集合。</li>
+            <li><strong>REST 路由</strong>：用 <code>express.Router()</code> 挂到 <code>/api/tasks</code>，集中处理 5 种操作。</li>
+          </ol>
+
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>方法</th><th>路径</th><th>操作</th><th>前端首次使用</th></tr></thead>
+              <tbody>
+                <tr><td>GET</td><td><code>/api/tasks/</code></td><td><code>Task.find()</code> 查全部</td><td>1.2</td></tr>
+                <tr><td>GET</td><td><code>/api/tasks/:id</code></td><td><code>findById()</code> 查单条</td><td>3（编辑页回填）</td></tr>
+                <tr><td>POST</td><td><code>/api/tasks/add</code></td><td><code>new Task(...).save()</code></td><td>2.3</td></tr>
+                <tr><td>PUT</td><td><code>/api/tasks/update/:id</code></td><td><code>findById()</code> → 改字段 → <code>save()</code></td><td>3</td></tr>
+                <tr><td>DELETE</td><td><code>/api/tasks/delete/:id</code></td><td><code>findByIdAndDelete()</code></td><td>1.3</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h4>部署前必须做的一处改造</h4>
+          <p>本地代码可以写死 localhost，但上线时 Vercel 的 API 没有固定本机地址。按部署 PDF 的思路，连接串应放进环境变量，代码只读变量：</p>
+          <div class="code-wrap">
+            <span class="code-label">backend/server.js · 建议写法</span>
+            <button class="copy-btn" type="button">复制</button>
+            <pre><code>const uri = process.env.MONGODB_URI
+  || 'mongodb://localhost:27017/Activity';
+
+mongoose.connect(uri)
+  .then(() =&gt; app.listen(process.env.PORT || 3000))
+  .catch(err =&gt; console.error('MongoDB 连接失败:', err));</code></pre>
+          </div>
+          <div class="note danger"><strong>安全提醒：</strong>任何 Atlas 用户名/密码、连接字符串都不要提交到 GitHub。仓库里只保留 <code>.env.example</code>，真实值设置在本地 <code>.env</code> 和 Vercel 的环境变量面板中。</div>
+        </div>
+      </section>
+
+      <section id="frontend">
+        <div class="section-head">
+          <span class="section-no">05</span>
+          <h2 class="section-title">前端七步实现：每一步只加一个新概念</h2>
+        </div>
+        <div class="card">
+          <details open>
+            <summary>1.1 静态列表：先学会“把数组渲染成表格”</summary>
+            <p><strong>文件：</strong><code>src/components/simpletodolist1.jsx</code>、<code>App1-1.jsx</code></p>
+            <p>先用硬编码的五个任务 <code>a,b,c,d,e</code>，把子组件 <code>Todo</code> 定义在列表组件内部，通过 <code>props.todo</code> 和 <code>props.key</code>（React key）完成渲染。样式用 Bootstrap 的 <code>table</code>、<code>d-flex</code>、<code>col-10</code>、<code>col-2</code>。</p>
+            <p><strong>验收：</strong>页面出现 5 行任务，每行右边有一个 delete 按钮，但此时按钮还没有功能。</p>
+          </details>
+
+          <details>
+            <summary>1.2 接入 API：把“假数据”换成数据库数据</summary>
+            <p><strong>文件：</strong><code>simpletodolist2.jsx</code>、<code>App1-2.jsx</code></p>
+            <p>用 <code>useState([])</code> 存任务数组，用 <code>useEffect(() =&gt; {...}, [])</code> 在组件挂载后发一次 Axios GET。空依赖数组表示“只执行一次”，<code>.catch()</code> 负责打印错误。</p>
+            <div class="code-wrap">
+              <span class="code-label">核心逻辑</span>
+              <button class="copy-btn" type="button">复制</button>
+              <pre><code>const [todos, setTodoList] = useState([]);
+
+useEffect(() =&gt; {
+  axios.get('http://localhost:3000/api/tasks/')
+    .then(res =&gt; setTodoList(res.data))
+    .catch(err =&gt; console.log(err));
+}, []);</code></pre>
+            </div>
+            <p><strong>验收：</strong>浏览器显示的数据来自 MongoDB；刷新后仍然存在。</p>
+          </details>
+
+          <details>
+            <summary>1.3 删除：学会“子调父”和乐观更新</summary>
+            <p><strong>文件：</strong><code>simpletodolist3.jsx</code>、<code>App1-3.jsx</code></p>
+            <p>父组件把 <code>deleteTodo</code> 函数作为 prop 传给子组件；子组件点击时把 <code>keyt</code>（任务 id）传回去。父组件一边发 DELETE，一边立刻用 <code>todos.filter(el =&gt; el._id !== id)</code> 更新 UI，这就是乐观更新。</p>
+            <p><strong>验收：</strong>点击 delete，该行立刻消失；刷新数据库里也确实删除了。</p>
+          </details>
+
+          <details>
+            <summary>2.1 路由与导航：从单页变成多页结构</summary>
+            <p><strong>文件：</strong><code>navbar.jsx</code>、<code>simpletodolist4.jsx</code>、<code>createtask1.jsx</code>、<code>App2-1.jsx</code></p>
+            <p>先用 <code>Link</code> 做两个导航入口：<code>/</code>（Tasks）和 <code>/create</code>（Add A Task）；再用 <code>BrowserRouter</code> + <code>Routes</code> + <code>Route</code> 把 URL 映射到组件。创建页此时只是受控输入框，还没有提交逻辑。</p>
+            <p><strong>验收：</strong>点击导航条可以在列表和表单之间切换，浏览器地址栏变化但没有整页刷新。</p>
+          </details>
+
+          <details>
+            <summary>2.2 表单提交：先别急着发请求</summary>
+            <p><strong>文件：</strong><code>createtask2.jsx</code>、<code>App2-2.jsx</code></p>
+            <p>给 <code>&lt;form&gt;</code> 绑定 <code>onSubmit</code>，在处理器里调用 <code>e.preventDefault()</code> 阻止默认刷新，然后把输入值组装成 <code>{ activity: activity }</code>，先用 <code>console.log</code> 验证数据结构。</p>
+            <p><strong>验收：</strong>输入文字并提交，页面不刷新，浏览器控制台打印出正确对象。</p>
+          </details>
+
+          <details>
+            <summary>2.3 创建任务：CRUD 的 C 完成</summary>
+            <p><strong>文件：</strong><code>createtask3.jsx</code>、<code>App2-3.jsx</code></p>
+            <p>把上一步打印的对象作为 Axios <code>POST</code> 的第二个参数发到 <code>/api/tasks/add</code>，<code>.then()</code> 里用 <code>window.location = '/'</code> 回首页。此时应用已经有 Create、Read、Delete。</p>
+            <p><strong>验收：</strong>新建任务后回到列表，能看到刚输入的内容。</p>
+          </details>
+
+          <details>
+            <summary>3 编辑更新：CRUD 的最后一块</summary>
+            <p><strong>文件：</strong><code>simpletodolist5.jsx</code>、<code>edittask1.jsx</code>、<code>App3.jsx</code>（即当前 <code>App.jsx</code>）</p>
+            <p>列表行新增 Edit 按钮，点击后跳到 <code>/update/&lt;id&gt;</code>。编辑页从 URL 末段取出 id，用 <code>GET /api/tasks/:id</code> 回填输入框；提交时发 <code>PUT /api/tasks/update/:id</code>，成功后回首页。路由里新增 <code>&lt;Route path="/update/:id" element={&lt;EditTask /&gt;} /&gt;</code>。</p>
+            <div class="code-wrap">
+              <span class="code-label">编辑页的两个关键请求</span>
+              <button class="copy-btn" type="button">复制</button>
+              <pre><code>// 1. 进入页面时按 id 读取并回填
+axios.get(`http://localhost:3000/api/tasks/${id}`)
+  .then(res =&gt; setOnChangeActivity(res.data.activity));
+
+// 2. 提交时按 id 更新
+axios.put(`http://localhost:3000/api/tasks/update/${id}`,
+          { activity: activity })
+  .then(() =&gt; { window.location = '/'; });</code></pre>
+            </div>
+            <p><strong>验收：</strong>点击 Edit 后表单预填旧内容；修改保存后列表中显示新内容。至此 Create / Read / Update / Delete 全部完成。</p>
+          </details>
+        </div>
+      </section>
+
+      <section id="enhance">
+        <div class="section-head">
+          <span class="section-no">06</span>
+          <h2 class="section-title">扩展：App3-2 的行内编辑</h2>
+        </div>
+        <div class="card">
+          <p>文件夹里还有一个 <code>App3-2.jsx</code>，它把 <code>simpletodolist5</code> 换成 <code>simpletodolist6</code>。这不是 PDF 的必经步骤，而是完成 CRUD 后的可选改进：</p>
+          <ul>
+            <li>每一行自己维护 <code>isEditing</code> 和 <code>editValue</code> 状态。</li>
+            <li>点击 ✏️ Edit 后，文本单元格变成 <code>&lt;input&gt;</code>；Enter 保存、Escape 取消。</li>
+            <li>保存时调用 <code>updateTodo(id, newValue)</code>，发 PUT 后用 <code>map()</code> 更新本地数组，不跳转页面。</li>
+          </ul>
+          <div class="note">建议把它放在“完整 CRUD 已经跑通”之后再做，因为它同时涉及子组件状态和父组件状态同步，比独立的编辑页更难调试。</div>
+        </div>
+      </section>
+
+      <section id="switch">
+        <div class="section-head">
+          <span class="section-no">07</span>
+          <h2 class="section-title">阶段切换与逐项测试</h2>
+        </div>
+        <div class="card">
+          <p>PDF 第 19 页给出的 fastest way：不要复制粘贴整个项目，只需改 <code>src/main.jsx</code> 的 import。</p>
+          <div class="code-wrap">
+            <span class="code-label">src/main.jsx · 阶段切换</span>
+            <button class="copy-btn" type="button">复制</button>
+            <pre><code>import App from './App1-1.jsx'  // 1.1 静态数据
+// import App from './App1-2.jsx'  // 1.2 读取 API
+// import App from './App1-3.jsx'  // 1.3 删除
+// import App from './App2-1.jsx'  // 2.1 路由与导航
+// import App from './App2-2.jsx'  // 2.2 表单提交调试
+// import App from './App2-3.jsx'  // 2.3 创建
+// import App from './App3.jsx'    // 3 完整 CRUD
+// import App from './App3-2.jsx'  // 3+ 行内编辑增强
+
+// 当前代码：import App from './App.jsx'（等价于 App3）</code></pre>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>步骤</th><th>测试动作</th><th>预期结果</th></tr></thead>
+              <tbody>
+                <tr><td>1.1</td><td>打开首页</td><td>看到 a、b、c、d、e 五行静态任务</td></tr>
+                <tr><td>1.2</td><td>打开首页</td><td>任务从后端 API 加载</td></tr>
+                <tr><td>1.3</td><td>点击 delete</td><td>该任务从列表消失</td></tr>
+                <tr><td>2.1</td><td>点击导航栏</td><td>在 Tasks 与 Add A Task 间跳转</td></tr>
+                <tr><td>2.2</td><td>输入并提交</td><td>控制台打印 <code>{activity: "..."}</code>，页面不刷新</td></tr>
+                <tr><td>2.3</td><td>新建任务</td><td>创建后首页出现新任务</td></tr>
+                <tr><td>3</td><td>点击 Edit 并保存</td><td>编辑页预填旧值，保存后列表更新</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="note warn">如果 1.2 失败，依次检查：后端终端是否显示 “Task API Server is running on port 3000”、MongoDB 是否连接成功、浏览器控制台是否有 CORS 报错。不要跳过后端直接调前端。</div>
+        </div>
+      </section>
+
+      <section id="deploy">
+        <div class="section-head">
+          <span class="section-no">08</span>
+          <h2 class="section-title">部署顺序：从本地到线上</h2>
+        </div>
+        <div class="card">
+          <p>第二份 PDF 讲的是 Campus Book Store，但它的部署顺序对任何 MERN 项目都适用。映射到本文件夹时，只需要把 <code>book-api/</code> 换成 <code>backend/</code>，把 <code>client/</code> 换成 <code>myapp/</code>。</p>
+
+          <h4>Step 01 · 先在本机验证生产构建</h4>
+          <div class="code-wrap">
+            <span class="code-label">bash</span>
+            <button class="copy-btn" type="button">复制</button>
+            <pre><code># 顶层创建 .gitignore（与 backend/、myapp/ 同级）
+# 内容：node_modules/  .env  dist/  .DS_Store  .vercel
+
+cd myapp
+npm run build     # 生成 dist/
+npm run preview   # 打开 http://localhost:4173</code></pre>
+          </div>
+          <p>如果 4173 端口上应用不能正常工作，上线后也不会正常。<code>dist/</code> 就是 Vercel 最终要分发的静态文件。</p>
+
+          <h4>Step 02 · 准备 MongoDB Atlas</h4>
+          <ol>
+            <li>创建免费 M0 集群，区域任选靠近自己的位置。</li>
+            <li>Database Access 新建数据库用户；密码建议只用字母和数字，避免连接串转义问题。</li>
+            <li>Network Access 添加 <code>0.0.0.0/0</code>：Vercel Functions 没有固定 IP，但数据库仍由用户名密码保护。</li>
+            <li>Connect → Drivers 复制连接串，把密码填进去，并在 <code>.mongodb.net/</code> 后加上库名，例如 <code>.../Activity</code>。</li>
+            <li>本地写入 <code>backend/.env</code> 的 <code>MONGODB_URI=...</code>，重启 API 验证本地仍能读到数据。</li>
+          </ol>
+
+          <h4>Step 03 · 上传到 GitHub（不含 secrets）</h4>
+          <p>新建仓库后，在顶层目录执行 <code>git status --short</code>。如果列表里出现 <code>.env</code> 或 <code>node_modules</code>，先停手修 <code>.gitignore</code>。密码一旦推上去，即使删除也不安全，应立即在 Atlas 重置密码。</p>
+
+          <h4>Step 04 · Vercel 项目 1：部署 API</h4>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>字段</th><th>本文件夹应填的值</th><th>原因</th></tr></thead>
+              <tbody>
+                <tr><td>Project Name</td><td>例如 <code>mern-todo-api-xx</code></td><td>生成对外访问域名</td></tr>
+                <tr><td>Root Directory</td><td><code>backend</code></td><td>Express 入口 <code>server.js</code> 在这里</td></tr>
+                <tr><td>Framework Preset</td><td>Express（自动识别）</td><td><code>package.json</code> 含 express</td></tr>
+                <tr><td>Build / Output</td><td>保持默认</td><td>API 不需要前端构建</td></tr>
+                <tr><td>Environment Variables</td><td><code>MONGODB_URI</code> = Atlas 连接串</td><td>不要设 <code>PORT</code>，Vercel 自行处理</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>部署完成后访问 <code>https://&lt;你的API域名&gt;/api/tasks/</code>，能看到任务 JSON 才算成功。</p>
+
+          <h4>Step 05 · Vercel 项目 2：部署 React 前端</h4>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>字段</th><th>本文件夹应填的值</th><th>原因</th></tr></thead>
+              <tbody>
+                <tr><td>Project Name</td><td>例如 <code>mern-todo-web-xx</code></td><td>生成网站域名</td></tr>
+                <tr><td>Root Directory</td><td><code>myapp</code></td><td>Vite 项目在这里</td></tr>
+                <tr><td>Framework Preset</td><td>Vite（自动识别）</td><td><code>package.json</code> 含 vite</td></tr>
+                <tr><td>Build Command</td><td><code>npm run build</code></td><td>与 Step 01 本地验证一致</td></tr>
+                <tr><td>Output Directory</td><td><code>dist</code></td><td>构建产物目录</td></tr>
+                <tr><td>Environment Variables</td><td><code>VITE_API_URL</code> = <code>https://&lt;API域名&gt;</code></td><td><strong>结尾不要加斜杠</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="note warn"><strong>代码层面的缺口：</strong>当前组件把 <code>http://localhost:3000</code> 写死在 6 个文件里。上线前应统一成一个“单门”常量，例如新建 <code>src/api.js</code>：<br /><code>export const API = import.meta.env.VITE_API_URL || 'http://localhost:3000';</code><br />然后把各处的 <code>'http://localhost:3000/api/tasks/...'</code> 替换为模板字符串 <code>`${API}/api/tasks/...`</code>。这样只需要改一个环境变量。</div>
+          <div class="note"><strong>VITE_ 的规则：</strong>变量是在 <code>npm run build</code> 时“烤进” JS 文件的，不是用户打开网页时再读取。因此新增或修改 <code>VITE_API_URL</code> / <code>MONGODB_URI</code> 后，都必须到 Deployments 菜单点 <strong>Redeploy</strong>。</div>
+
+          <h4>Step 06 · 像真实用户一样测试</h4>
+          <ul class="checklist">
+            <li>用手机打开网站，而不是只在本机浏览器测试。</li>
+            <li>新增、删除、编辑任务，刷新后数据仍在（说明写进了 Atlas）。</li>
+            <li>DevTools → Network 中请求指向 Vercel API 域名，而不是 localhost。</li>
+            <li>Atlas → Browse Collections 中能看到同样的数据。</li>
+            <li>首次打开稍慢属正常“冷启动”：Vercel 按需启动函数并首次连接 Atlas。</li>
+          </ul>
+
+          <h4>Step 07 · 后续更新</h4>
+          <p>在 <code>main</code> 分支修改代码后只需 <code>git add .</code>、<code>git commit</code>、<code>git push</code>，Vercel 会自动重新部署；推到其他分支或开 Pull Request 会生成 Preview 部署，不影响正式站点。团队合并前应先在本地跑过 <code>npm run build</code>。</p>
+        </div>
+      </section>
+
+      <section id="issues">
+        <div class="section-head">
+          <span class="section-no">09</span>
+          <h2 class="section-title">常见问题与排查顺序</h2>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>现象</th><th>常见原因</th><th>处理</th></tr></thead>
+              <tbody>
+                <tr><td>前端列表为空，控制台报 CORS</td><td>后端没启动，或漏了 <code>app.use(cors())</code></td><td>先访问 <code>localhost:3000/api/tasks/</code>，再看后端日志</td></tr>
+                <tr><td><code>FUNCTION_INVOCATION_FAILED</code> + Could not connect to MongoDB</td><td>Atlas Network Access 未放行，或 <code>MONGODB_URI</code> 错误</td><td>确认 <code>0.0.0.0/0</code>，修正变量后 Redeploy</td></tr>
+                <tr><td><code>bad auth: authentication failed</code></td><td>连接串里用户名/密码错误</td><td>在 Atlas 重置用户密码并更新变量</td></tr>
+                <tr><td>部署失败：Cannot find module / no entrypoint</td><td>Vercel Root Directory 填错</td><td>API 项目填 <code>backend</code>，网站项目填 <code>myapp</code></td></tr>
+                <tr><td>线上显示 Not Found</td><td><code>VITE_API_URL</code> 以 <code>/</code> 结尾，请求变成 <code>//api/tasks/</code></td><td>删掉结尾斜杠，Redeploy 网站项目</td></tr>
+                <tr><td>线上仍在请求 localhost:3000</td><td>变量在构建之后才添加，或组件仍写死地址</td><td>统一为 <code>VITE_API_URL</code>，保存变量后 Redeploy</td></tr>
+                <tr><td>页面要求登录 Vercel</td><td>访问的是长部署地址或 Preview 地址</td><td>分享 Domains 里的短生产域名</td></tr>
+                <tr><td>Build 报 Node 版本错误</td><td>Node 版本太旧，不兼容 Vite 7</td><td>Vercel Settings → Node.js Version 设为 22.x 或更新</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="note ok"><strong>排查口诀：</strong>先看浏览器 Console，再看 Network，最后看 Vercel API 项目的 Logs。第一个出现异常的环节通常就是 bug 所在。</div>
+        </div>
+      </section>
+
+      <section id="reference">
+        <div class="section-head">
+          <span class="section-no">10</span>
+          <h2 class="section-title">文件速查表</h2>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>文件</th><th>角色</th></tr></thead>
+              <tbody>
+                <tr><td><code>backend/server.js</code></td><td>Express + Mongoose 单文件 API：模型、5 个路由、CORS、端口</td></tr>
+                <tr><td><code>backend/package.json</code></td><td>cors / express / mongoose 依赖与 <code>npm start</code></td></tr>
+                <tr><td><code>myapp/package.json</code></td><td>React、Router、Axios、Bootstrap、Vite 依赖与脚本</td></tr>
+                <tr><td><code>myapp/src/main.jsx</code></td><td>React 入口，通过修改 import 切换阶段版本</td></tr>
+                <tr><td><code>myapp/src/App*.jsx</code></td><td>各阶段路由配置；<code>App.jsx</code> 与 <code>App3.jsx</code> 为最终版，<code>App3-2.jsx</code> 为增强版</td></tr>
+                <tr><td><code>simpletodolist1–6.jsx</code></td><td>列表组件从静态 → GET → DELETE → Navbar → Edit 按钮 → 行内编辑的演进</td></tr>
+                <tr><td><code>createtask1–3.jsx</code></td><td>创建表单从 UI → 提交调试 → POST 后端的演进</td></tr>
+                <tr><td><code>edittask1.jsx</code></td><td>按 id 读取并 PUT 更新的独立编辑页</td></tr>
+                <tr><td><code>navbar.jsx</code></td><td>React Router <code>Link</code> 导航条</td></tr>
+                <tr><td><code>ToDo MERN-TUTORIAL.pdf</code></td><td>1.1→3 的学习顺序、代码示例、测试表与文件映射</td></tr>
+                <tr><td><code>Go-Live-on-Vercel-Deploy-the-Book-Store.pdf</code></td><td>Step 00→07 的上线顺序、环境变量、排错与检查清单</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="note">本页本身作为仓库的 <code>index.html</code> 部署在 GitHub Pages；源码仓库：<a href="https://github.com/JohnnyLin707/CSIS-3380-Module-10-Implementing-A-MERN-App" target="_blank" rel="noopener">JohnnyLin707 / CSIS-3380-Module-10-Implementing-A-MERN-App</a>。</div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        基于 Module 10 工作区代码与两份 PDF 整理 · 中文教程 · 顺序结论：后端可用 → 静态 UI → Read → Delete → 路由/表单 → Create → Update → 测试 → 部署
+      </footer>
+    </main>
+  </div>
+
+  <button class="back-top" type="button" aria-label="返回顶部">↑</button>
+
+  <script>
+    document.querySelectorAll('.copy-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var code = btn.parentElement.querySelector('code');
+        if (!code) return;
+        var text = code.innerText;
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(function () {
+            btn.textContent = '已复制';
+            setTimeout(function () { btn.textContent = '复制'; }, 1400);
+          });
+        } else {
+          var area = document.createElement('textarea');
+          area.value = text;
+          document.body.appendChild(area);
+          area.select();
+          document.execCommand('copy');
+          document.body.removeChild(area);
+          btn.textContent = '已复制';
+          setTimeout(function () { btn.textContent = '复制'; }, 1400);
+        }
+      });
+    });
+
+    var topBtn = document.querySelector('.back-top');
+    window.addEventListener('scroll', function () {
+      topBtn.classList.toggle('show', window.scrollY > 480);
+    });
+    topBtn.addEventListener('click', function () {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    var links = Array.prototype.slice.call(document.querySelectorAll('.sidebar a'));
+    var sections = links.map(function (a) {
+      return document.querySelector(a.getAttribute('href'));
+    }).filter(Boolean);
+
+    if ('IntersectionObserver' in window) {
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          links.forEach(function (a) {
+            a.classList.toggle('active', a.getAttribute('href') === '#' + entry.target.id);
+          });
+        });
+      }, { rootMargin: '-15% 0px -75% 0px' });
+      sections.forEach(function (s) { observer.observe(s); });
+    }
+  </script>
+</body>
+</html>
