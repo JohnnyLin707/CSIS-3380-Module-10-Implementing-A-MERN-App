@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Campus Book Store：从 book-store-starter 起步，逐步经过 step-04 到 step-10 所有 checkpoint，最终集成成完整 MERN 应用的中文实战路线，并附 MongoDB Compass 与 Terminal 完整操作指南。" />
+  <title>Book Store 实战路线：从 starter 到成品 | CSIS 3380 Module 10</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --ink: #1f2937;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --brand: #2563eb;
+      --brand-dark: #1e40af;
+      --accent: #0ea5e9;
+      --green: #059669;
+      --amber: #d97706;
+      --red: #dc2626;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --radius: 16px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.75;
+    }
+
+    a { color: var(--brand); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 272px minmax(0, 1fr);
+      gap: 32px;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 28px 24px 72px;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 24px;
+      align-self: start;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      max-height: calc(100vh - 48px);
+      overflow: auto;
+    }
+
+    .sidebar h2 {
+      font-size: 0.95rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0 0 12px;
+    }
+
+    .sidebar ol { list-style: none; counter-reset: toc; padding: 0; margin: 0; }
+    .sidebar li { counter-increment: toc; margin: 4px 0; }
+
+    .sidebar a {
+      display: flex;
+      gap: 10px;
+      align-items: baseline;
+      padding: 7px 9px;
+      border-radius: 9px;
+      color: var(--ink);
+      font-size: 0.92rem;
+    }
+
+    .sidebar a::before {
+      content: counter(toc, decimal-leading-zero);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--brand);
+      min-width: 20px;
+    }
+
+    .sidebar a:hover, .sidebar a.active { background: #eff6ff; text-decoration: none; color: var(--brand-dark); }
+
+    .sidebar .nav-cta {
+      display: block;
+      margin-top: 16px;
+      padding: 11px 13px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--brand) 0%, var(--accent) 100%);
+      color: #fff;
+      font-weight: 700;
+      text-align: center;
+      font-size: 0.9rem;
+    }
+
+    .sidebar .nav-cta::before { content: none; }
+    .sidebar .nav-cta:hover { background: linear-gradient(135deg, var(--brand-dark) 0%, #0284c7 100%); color: #fff; }
+
+    main { min-width: 0; }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #065f46 0%, #059669 55%, #0ea5e9 100%);
+      color: #fff;
+      border-radius: 24px;
+      padding: 48px 44px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 320px;
+      height: 320px;
+      right: -110px;
+      top: -130px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 { margin: 0 0 14px; font-size: clamp(2rem, 4vw, 3.2rem); line-height: 1.2; letter-spacing: -0.02em; }
+    .hero p { max-width: 780px; margin: 0; color: rgba(255, 255, 255, 0.92); font-size: 1.05rem; }
+
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+    .chip { background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 999px; padding: 6px 13px; font-size: 0.85rem; }
+
+    section { margin-top: 34px; scroll-margin-top: 24px; }
+
+    .section-head { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+
+    .section-no {
+      flex: 0 0 auto;
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 11px;
+      background: #ecfdf5;
+      color: var(--green);
+      font-family: var(--mono);
+      font-weight: 700;
+    }
+
+    h2.section-title { margin: 0; font-size: 1.55rem; letter-spacing: -0.01em; }
+
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 24px; }
+    .card + .card { margin-top: 18px; }
+
+    h3 { margin: 0 0 10px; font-size: 1.15rem; }
+    h4 { margin: 20px 0 8px; font-size: 1rem; color: var(--brand-dark); }
+    p { margin: 0 0 12px; }
+    ul, ol { padding-left: 22px; }
+    li { margin: 5px 0; }
+
+    .note { border-left: 4px solid var(--accent); background: #f0f9ff; padding: 13px 16px; border-radius: 0 10px 10px 0; margin: 16px 0; }
+    .note.warn { border-color: var(--amber); background: #fffbeb; }
+    .note.danger { border-color: var(--red); background: #fef2f2; }
+    .note.ok { border-color: var(--green); background: #ecfdf5; }
+
+    .grid { display: grid; gap: 16px; }
+    .grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+    .mini { background: var(--surface); border: 1px solid var(--line); border-radius: 13px; padding: 16px; }
+    .mini strong { display: block; color: var(--brand-dark); margin-bottom: 4px; }
+    .mini span { color: var(--muted); font-size: 0.9rem; }
+
+    .timeline { position: relative; margin: 0; padding: 0 0 0 30px; list-style: none; }
+    .timeline::before { content: ""; position: absolute; left: 9px; top: 8px; bottom: 8px; width: 2px; background: linear-gradient(var(--green), var(--accent)); }
+    .timeline li { position: relative; margin: 0 0 16px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+    .timeline li::before { content: ""; position: absolute; left: -27px; top: 20px; width: 10px; height: 10px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px #d1fae5; }
+    .timeline b { color: var(--brand-dark); }
+
+    .tag { display: inline-block; font-family: var(--mono); font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; background: #f1f5f9; color: var(--muted); margin-left: 6px; }
+    .tag.step { background: #ecfdf5; color: var(--green); }
+    .tag.tool { background: #eff6ff; color: var(--brand); }
+
+    .code-wrap { position: relative; margin: 14px 0 18px; }
+    .code-label { position: absolute; top: 9px; left: 14px; font-family: var(--mono); font-size: 0.72rem; color: #94a3b8; pointer-events: none; }
+    .copy-btn { position: absolute; top: 7px; right: 8px; border: 1px solid rgba(148, 163, 184, 0.35); background: rgba(15, 23, 42, 0.55); color: #e2e8f0; border-radius: 7px; padding: 4px 9px; font-size: 0.72rem; cursor: pointer; }
+    .copy-btn:hover { background: rgba(15, 23, 42, 0.8); }
+
+    pre { margin: 0; padding: 34px 16px 16px; background: #0f172a; color: #e2e8f0; border-radius: 12px; overflow: auto; font-family: var(--mono); font-size: 0.85rem; line-height: 1.65; }
+    code { font-family: var(--mono); }
+    p code, li code, td code, th code { background: #f1f5f9; color: #b91c1c; padding: 1px 6px; border-radius: 5px; font-size: 0.88em; }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; margin: 14px 0 18px; }
+    table { border-collapse: collapse; width: 100%; font-size: 0.92rem; background: var(--surface); }
+    th, td { text-align: left; padding: 11px 13px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { background: #f8fafc; color: #334155; font-weight: 700; white-space: nowrap; }
+    tr:last-child td { border-bottom: none; }
+
+    details { border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; margin: 10px 0; background: #fff; }
+    summary { cursor: pointer; font-weight: 700; color: var(--brand-dark); }
+    details[open] summary { margin-bottom: 10px; }
+
+    .checklist { list-style: none; padding: 0; }
+    .checklist li { position: relative; padding-left: 28px; }
+    .checklist li::before { content: "☐"; position: absolute; left: 0; color: var(--brand); font-size: 1.1rem; }
+
+    .step-block { border-left: 4px solid var(--green); padding-left: 4px; }
+    .step-block h3 { color: var(--brand-dark); }
+
+    .footer { margin-top: 44px; padding: 24px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; text-align: center; }
+
+    .back-top { position: fixed; right: 22px; bottom: 22px; width: 42px; height: 42px; border-radius: 50%; border: none; background: var(--brand); color: #fff; font-size: 1.1rem; cursor: pointer; box-shadow: var(--shadow); opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
+    .back-top.show { opacity: 1; pointer-events: auto; }
+
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; padding-top: 16px; }
+      .sidebar { position: static; max-height: none; }
+      .sidebar ol { display: flex; flex-wrap: wrap; gap: 4px; }
+      .sidebar a { padding: 5px 8px; font-size: 0.82rem; }
+      .grid.three { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .hero { padding: 34px 24px; border-radius: 18px; }
+      .grid.two { grid-template-columns: 1fr; }
+      .card { padding: 18px; }
+      .section-title { font-size: 1.3rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar" aria-label="目录">
+      <h2>目录</h2>
+      <ol>
+        <li><a href="#overview">总览：演进路线</a></li>
+        <li><a href="#starter">起点 book-store-starter</a></li>
+        <li><a href="#step04">Step 04 API 层</a></li>
+        <li><a href="#step05">Step 05 读取</a></li>
+        <li><a href="#step06">Step 06 派生统计</a></li>
+        <li><a href="#step07">Step 07 创建</a></li>
+        <li><a href="#step08">Step 08 删除</a></li>
+        <li><a href="#step09">Step 09 更新</a></li>
+        <li><a href="#step10">Step 10 筛选成品</a></li>
+        <li><a href="#guide">操作指南：Terminal</a></li>
+        <li><a href="#compass">操作指南：Compass</a></li>
+        <li><a href="#troubleshoot">故障排查</a></li>
+      </ol>
+      <a class="nav-cta" href="index.html">← 返回主教程</a>
+    </aside>
+
+    <main>
+      <header class="hero">
+        <span class="eyebrow">CSIS 3380 · MODULE 10 · CHECKPOINT WALKTHROUGH</span>
+        <h1>Book Store 实战路线<br />从 starter 到成品</h1>
+        <p>从 <strong>book-store-starter</strong> 出发，一步步经过 <strong>step-04</strong> 到 <strong>step-10</strong> 的每一个 checkpoint，最终集成为完整的 Campus Book Store MERN 应用。后端 API 与 7 个业务组件全程不变，所有集成工作都收敛在 <code>App.jsx</code> 与 <code>api.jsx</code>。文末附录完整记录 MongoDB Compass 与 Terminal 的手把手操作。</p>
+        <div class="hero-meta">
+          <span class="chip">React 19 + Vite</span>
+          <span class="chip">Express 5 + Mongoose 9</span>
+          <span class="chip">8 个阶段 · 逐步叠加</span>
+          <span class="chip">含 Compass 操作指南</span>
+        </div>
+      </header>
+
+      <section id="overview">
+        <div class="section-head">
+          <span class="section-no">00</span>
+          <h2 class="section-title">总览：一条依赖链，八个小台阶</h2>
+        </div>
+        <div class="card">
+          <p>所有 checkpoint 的后端代码和 7 个组件都<strong>完全一样</strong>，唯一持续演进的是 <code>client/src/App.jsx</code>，外加 step-04 新增的 <code>api.jsx</code>。所以正确的学习顺序就是"每步只加一个新能力"：</p>
+          <ol class="timeline">
+            <li><b>starter · 组件画廊</b><span class="tag">起点</span><br />7 个带契约的组件 + 完整 REST API + 3 条假数据，按钮只打日志，什么都存不下来。</li>
+            <li><b>step-04 · API 层</b><span class="tag step">04</span><br />新增 <code>api.jsx</code>：唯一能 <code>fetch</code> 的地方，四个 CRUD 函数统一返回 <code>{ data, error }</code>。</li>
+            <li><b>step-05 · 读取</b><span class="tag step">05</span><br /><code>useEffect</code> 挂载时 <code>getBooks()</code>，把 MongoDB 的真实数据渲染成列表，联通 loading/error 三态。</li>
+            <li><b>step-06 · 派生统计</b><span class="tag step">06</span><br />接入 <code>StatsBar</code>，数量与页数全部现算，不新增任何 state。</li>
+            <li><b>step-07 · 创建</b><span class="tag step">07</span><br /><code>handleAdd</code> → POST → 用服务端返回的带 <code>_id</code> 的对象更新列表。</li>
+            <li><b>step-08 · 删除</b><span class="tag step">08</span><br /><code>handleDelete</code> → DELETE → <code>filter()</code> 移除本地卡片。</li>
+            <li><b>step-09 · 更新</b><span class="tag step">09</span><br /><code>handleToggleFiction</code> → PUT → 复制对象后用返回值 <code>map()</code> 替换。</li>
+            <li><b>step-10 · 筛选（成品）</b><span class="tag step">10</span><br />第 4 个 state <code>filter</code> + 派生 <code>visibleBooks</code>，All/Fiction/Non-fiction 三档切换，统计仍显示全店数据。</li>
+          </ol>
+          <div class="note ok"><strong>团队七条规则（TEAM-GUIDE.md）：</strong>不改队友组件；共享数据只放 App；数据向下事件向上；只有 <code>api.jsx</code> 能 fetch；能算出来的不要存 state；服务端说 OK 才更新界面；列表 key 用 <code>_id</code>。</div>
+        </div>
+      </section>
+
+      <section id="starter">
+        <div class="section-head">
+          <span class="section-no">01</span>
+          <h2 class="section-title">起点：book-store-starter</h2>
+        </div>
+        <div class="card">
+          <p>这是你拿到的起跑线，里面已经有"零件"和一台"装好的服务器"。</p>
+          <div class="grid two">
+            <div class="mini"><strong>book-api/（已完整）</strong><span><code>server.js</code>、<code>routes/books.js</code>、<code>models/Book.js</code>、<code>seed.js</code>、<code>.env.example</code>。GET/POST/PUT/DELETE 五个路由和 <code>?fiction=true</code> 过滤都已写好。</span></div>
+            <div class="mini"><strong>client/（React 19 + Vite）</strong><span><code>main.jsx</code>、<code>index.css</code>、<code>App.jsx</code>（画廊）、<code>dev/sampleBooks.jsx</code>、7 个组件、<code>TEAM-GUIDE.md</code>、<code>.env.example</code>。</span></div>
+          </div>
+          <h4>7 个组件各自的契约</h4>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>组件</th><th>收什么（in）</th><th>报什么（out）</th></tr></thead>
+              <tbody>
+                <tr><td><code>Header</code></td><td><code>title</code>、<code>count</code></td><td>纯展示</td></tr>
+                <tr><td><code>StatusMessage</code></td><td><code>loading</code>、<code>error</code></td><td>无状态返回 null</td></tr>
+                <tr><td><code>AddBookForm</code></td><td><code>onAdd</code></td><td>只有 <code>onAdd</code> 返回 true 才清空输入框</td></tr>
+                <tr><td><code>BookList</code></td><td><code>books</code> + 透传回调</td><td>空数组显示 No books to show.</td></tr>
+                <tr><td><code>BookCard</code></td><td><code>onToggleFiction(book)</code>、<code>onDelete(id)</code></td><td>传入回调才显示按钮</td></tr>
+                <tr><td><code>FilterBar</code></td><td><code>value</code>、<code>onChange</code></td><td>只上报选择，自己不过滤</td></tr>
+                <tr><td><code>StatsBar</code></td><td>全量 <code>books</code></td><td>自己算 4 项统计</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="note warn"><strong>此刻的 App.jsx：</strong>还是 "Component Gallery"，用 <code>fake-1/2/3</code> 三条假数据平铺展示所有组件，所有按钮只是 <code>console.log</code>，标题写着 "Nothing is saved."。你的任务就是从 step-04 开始把它换成真实应用。</div>
+        </div>
+      </section>
+
+      <section id="step04">
+        <div class="section-head">
+          <span class="section-no">02</span>
+          <h2 class="section-title">Step 04：One door to the server（API 层）</h2>
+        </div>
+        <div class="card">
+          <p><strong>新增文件：</strong><code>client/src/api.jsx</code> 与 <code>client/.env</code>。<code>App.jsx</code> 此时还没动。</p>
+          <p><code>api.jsx</code> 是全项目<strong>唯一</strong>允许 <code>fetch</code> 的地方：读 <code>import.meta.env.VITE_API_URL</code>，缺失就抛错；内部 <code>request()</code> 统一处理 204、JSON 解析、错误信息，永远返回 <code>{ data, error }</code>。</p>
+          <div class="code-wrap">
+            <span class="code-label">client/src/api.jsx · 四个唯一出口</span>
+            <button class="copy-btn" type="button">复制</button>
+            <pre><code>export function getBooks() {
+  return request('/api/books')
+}
+export function addBook(book) {
+  return request('/api/books', 'POST', book)
+}
+export function updateBook(id, book) {
+  return request(`/api/books/${id}`, 'PUT', book)
+}
+export function deleteBook(id) {
+  return request(`/api/books/${id}`, 'DELETE')
+}</code></pre>
+          </div>
+          <p><strong>验收：</strong>Vite 不再因缺少环境变量报错；可以用浏览器打开 <code>http://localhost:3000/api/books</code> 确认后端四个端点本身可用。</p>
+        </div>
+      </section>
+
+      <section id="step05">
+        <div class="section-head">
+          <span class="section-no">03</span>
+          <h2 class="section-title">Step 05：Read — 把真实数据读进页面</h2>
+        </div>
+        <div class="card">
+          <p><strong>改动：</strong>重写 <code>App.jsx</code>，从画廊变成真正的集成组件。移除 <code>sampleBooks</code>、表单、过滤、统计，只保留 Header / StatusMessage / BookList。</p>
+          <p>新增三个 state：<code>books</code>、<code>loading</code>、<code>error</code>，挂载时请求一次。</p>
+          <div class="code-wrap">
+            <span class="code-label">App.jsx · 挂载读取</span>
+            <button class="copy-btn" type="button">复制</button>
+            <pre><code>const [books, setBooks] = useState([])
+const [loading, setLoading] = useState(true)
+const [error, setError] = useState(null)
+
+useEffect(() => {
+  async function loadBooks() {
+    const { data, error } = await getBooks()
+    if (error) setError(error)
+    else setBooks(data)
+    setLoading(false)
+  }
+  loadBooks()
+}, [])</code></pre>
+          </div>
+          <p><strong>验收：</strong>页面显示 MongoDB 真实书籍（按标题排序）；首次显示 loading；后端没启动时显示友好错误；Header 计数是真实条数。</p>
+        </div>
+      </section>
+
+      <section id="step06">
+        <div class="section-head">
+          <span class="section-no">04</span>
+          <h2 class="section-title">Step 06：Derived — 能算出来的不要存</h2>
+        </div>
+        <div class="card">
+          <p><strong>改动极小：</strong>加一行 <code>import StatsBar</code>，在状态栏后插入布局组件。</p>
+          <div class="code-wrap">
+            <span class="code-label">App.jsx · 派生统计</span>
+            <button class="copy-btn" type="button">复制</button>
+            <pre><code>&lt;div className="layout"&gt;
+  &lt;div className="side"&gt;&lt;StatsBar books={books} /&gt;&lt;/div&gt;
+  &lt;BookList books={books} /&gt;
+&lt;/div&gt;</code></pre>
+          </div>
+          <div class="note ok"><strong>零新增 state：</strong>虚构数、非虚构数、总页数、平均页数都由 <code>StatsBar</code> 从传入的 <code>books</code> 现算。以后新增/删除书，统计自动同步，不需要写任何更新逻辑。</div>
+          <p><strong>验收：</strong>侧栏出现 "Store stats"，四项数字随真实数据变化。</p>
+        </div>
+      </section>
+
+      <section id="step07">
+        <div class="section-head">
+          <span class="section-no">05</span>
+          <h2 class="section-title">Step 07：Create — 新增一本书</h2>
+        </div>
+        <div class="card">
+          <p><strong>改动：</strong>import 增加 <code>addBook</code>，重新引入 <code>AddBookForm</code>，新增 <code>handleAdd</code>。</p>
+          <div class="code-wrap">
+            <span class="code-label">App.jsx · 创建处理</span>
+            <button class="copy-btn" type="button">复制</button>
+            <pre><code>async function handleAdd(newBook) {
+  const { data, error } = await addBook(newBook)
+  if (error) {
+    setError(error)
+    return false          // 表单保留用户输入
+  }
+  setBooks([...books, data]) // data 带服务端生成的 _id
+  setError(null)
+  return true               // 表单清空
+}</code></pre>
+          </div>
+          <p><strong>两个设计要点：</strong>严格按契约返回布尔值；用服务端返回的 <code>data</code> 而不是自己造 id（"server has the last word"）。</p>
+          <p><strong>验收：</strong>提交表单 → POST 返回 201 → 新书立即出现 → 表单清空；pages=0 等校验失败时错误进入状态栏且输入不丢。</p>
+        </div>
+      </section>
+
+      <section id="step08">
+        <div class="section-head">
+          <span class="section-no">06</span>
+          <h2 class="section-title">Step 08：Delete — 隔层传递回调</h2>
+        </div>
+        <div class="card">
+          <p><strong>改动：</strong>import 增加 <code>deleteBook</code>，新增 <code>handleDelete</code>，并给 <code>BookList</code> 传 <code>onDelete</code>。</p>
+          <div class="code-wrap">
+            <span class="code-label">App.jsx · 删除处理</span>
+            <button class="copy-btn" type="button">复制</button>
+            <pre><code>async function handleDelete(id) {
+  const { error } = await deleteBook(id)
+  if (error) {
+    setError(error)
+    return
+  }
+  setBooks(books.filter((book) =&gt; book._id !== id))
+  setError(null)
+}</code></pre>
+          </div>
+          <p><strong>要点：</strong>Delete 按钮在 <code>BookCard</code> 里，但 App 不直接渲染它——按契约把回调传给 <code>BookList</code>，由它透传给每张卡片。一旦传入 <code>onDelete</code>，红色按钮自动出现。</p>
+          <p><strong>验收：</strong>点 Delete → DELETE 返回 204 → 卡片消失，计数与统计同步减少。</p>
+        </div>
+      </section>
+
+      <section id="step09">
+        <div class="section-head">
+          <span class="section-no">07</span>
+          <h2 class="section-title">Step 09：Update — 切换 fiction</h2>
+        </div>
+        <div class="card">
+          <p><strong>改动：</strong>import 增加 <code>updateBook</code>，新增 <code>handleToggleFiction</code>，给 <code>BookList</code> 同时传两个回调。</p>
+          <div class="code-wrap">
+            <span class="code-label">App.jsx · 更新处理</span>
+            <button class="copy-btn" type="button">复制</button>
+            <pre><code>async function handleToggleFiction(book) {
+  const changed = { ...book, fiction: !book.fiction } // 复制，绝不改 state
+  const { data, error } = await updateBook(book._id, changed)
+  if (error) {
+    setError(error)
+    return
+  }
+  setBooks(books.map((b) =&gt; (b._id === data._id ? data : b)))
+  setError(null)
+}</code></pre>
+          </div>
+          <p><strong>验收：</strong>每张卡片出现 "Mark as fiction / non-fiction" 按钮；点击后 PUT 成功，徽章切换，统计栏虚构数同步变化。</p>
+        </div>
+      </section>
+
+      <section id="step10">
+        <div class="section-head">
+          <span class="section-no">08</span>
+          <h2 class="section-title">Step 10：Filter — 最终成品</h2>
+        </div>
+        <div class="card">
+          <p><strong>改动：</strong>重新引入 <code>FilterBar</code>，新增第 4 个 state <code>filter</code>，并在渲染前派生 <code>visibleBooks</code>。</p>
+          <div class="code-wrap">
+            <span class="code-label">App.jsx · 派生可见列表</span>
+            <button class="copy-btn" type="button">复制</button>
+            <pre><code>const [filter, setFilter] = useState('all') // all | fiction | nonfiction
+
+const visibleBooks = books.filter((book) =&gt; {
+  if (filter === 'fiction') return book.fiction
+  if (filter === 'nonfiction') return !book.fiction
+  return true
+})
+
+// FilterBar 收 filter；BookList 收 visibleBooks
+// StatsBar 和 Header 仍收全量 books</code></pre>
+          </div>
+          <div class="note ok"><strong>刻意的设计：</strong>过滤只影响列表；统计栏和 Header 计数始终基于<strong>全量</strong> <code>books</code>，让你看到"全店 6 本，当前筛选 3 本"的效果。这里是客户端派生过滤，没有调用后端已支持的 <code>?fiction=true</code>。</div>
+          <p><strong>验收：</strong>All / Fiction / Non-fiction 三档互斥高亮，切换即时过滤；筛选状态下新增/删除/切换书籍都正常。<code>step-10-filter</code> 就是最终成品。</p>
+        </div>
+      </section>
+
+      <section id="guide">
+        <div class="section-head">
+          <span class="section-no">09</span>
+          <h2 class="section-title">操作指南 A：Terminal 命令实录</h2>
+        </div>
+        <div class="card">
+          <p>下面是从 starter 跑到成品、并排查问题的完整命令记录。所有路径中的 <code>ROOT</code> 指的是本项目根目录（含 <code>index.html</code> 的那一层）。</p>
+
+          <h4>0. 先确认环境</h4>
+          <div class="code-wrap">
+            <span class="code-label">检查 Node / MongoDB / 端口</span>
+            <button class="copy-btn" type="button">复制</button>
+            <pre><code>node -v &amp;&amp; npm -v
+lsof -nP -iTCP:27017 -sTCP:LISTEN   # MongoDB 是否运行
+lsof -nP -iTCP:3000 -sTCP:LISTEN    # 后端 API 是否运行
+lsof -nP -iTCP:5173 -sTCP:LISTEN    # 前端 Vite 是否运行</code></pre>
+          </div>
+
+          <h4>1. 配置后端 .env</h4>
+          <p>进入 <code>book-api</code>，把 <code>.env.example</code> 复制为 <code>.env</code>。本地 MongoDB 填下面内容；如果用 Atlas，把 <code>MONGODB_URI</code> 换成 Atlas 给你的 SRV 连接串。</p>
+          <div class="code-wrap">
+            <span class="code-label">book-api/.env</span>
+            <button class="copy-btn" type="button">复制</button>
+            <pre><code>cd "$ROOT/checkpoints/step-10-filter/book-api"
+cat &gt; .env &lt;&lt;'EOF'
+MONGODB_URI=mongodb://127.0.0.1:27017/bookstore
+PORT=3000
+EOF</code></pre>
+          </div>
+          <div class="note danger"><strong>踩过的坑：</strong>第一次 <code>.env</code> 还是模板占位符 <code>mongodb+srv://&lt;username&gt;:…</code>，后端一直连不上。一定要确认 <code>.env</code> 里是真实可用的连接串，不是带尖括号的示例。</div>
+
+          <h4>2. 灌入 6 本示例书（seed）</h4>
+          <div class="code-wrap">
+            <span class="code-label">book-api · seed</span>
+            <button class="copy-btn" type="button">复制</button>
+            <pre><code>npm install
+npm run seed     # 看到 "Added 6 books" 即成功</code></pre>
+          </div>
+          <p><code>seed.js</code> 会<strong>先清空</strong> <code>books</code> 集合再插入 6 本原始书。网页和 Compass 都没有"撤销删除"，误删书之后重新运行 <code>npm run seed</code> 就能恢复。</p>
+
+          <h4>3. 终端 1：启动后端（不要关）</h4>
+          <div class="code-wrap">
+            <span class="code-label">terminal 1 · book-api</span>
+            <button class="copy-btn" type="button">复制</button>
+            <pre><code>cd "$ROOT/checkpoints/step-10-filter/book-api"
+npm start
+# 期望输出：
+# Connected to MongoDB
+# Book Store API listening on http://localhost:3000</code></pre>
+          </div>
+
+          <h4>4. 验证 API 能返回 6 本书</h4>
+          <p>浏览器打开 <code>http://localhost:3000/api/books</code>，应看到 6 本书的 JSON。这一步是把"数据库/后端"和"前端"分开排查的关键分界点。</p>
+
+          <h4>5. 终端 2：启动前端（另开一个窗口）</h4>
+          <div class="code-wrap">
+            <span class="code-label">terminal 2 · client</span>
+            <button class="copy-btn" type="button">复制</button>
+            <pre><code>cd "$ROOT/checkpoints/step-10-filter/client"
+npm install
+npm run dev
+# 期望输出：VITE v8.x ready → http://localhost:5173/</code></pre>
+          </div>
+          <p>浏览器打开 <code>http://localhost:5173</code>，若之前打开过按 <code>Cmd + Shift + R</code> 强制刷新。应看到标题 "Campus Book Store"、计数 6 books、下方 6 本书列表。</p>
+
+          <h4>6. 误删恢复</h4>
+          <div class="code-wrap">
+            <span class="code-label">新开终端 · 恢复数据</span>
+            <button class="copy-btn" type="button">复制</button>
+            <pre><code>cd "$ROOT/checkpoints/step-10-filter/book-api"
+npm run seed
+# 回到网页 Cmd + Shift + R 刷新；Compass 点 Refresh</code></pre>
+          </div>
+          <div class="note warn"><strong>注意：</strong><code>seed</code> 会清空整个集合，如果你自己新增过书，也会被一起清掉。</div>
+
+          <h4>7. 改了 .env 之后</h4>
+          <p>改 <code>client/.env</code> → 重启 <code>npm run dev</code>；改 <code>book-api/.env</code> → 重启 <code>npm start</code>。Vite 和 Node 只在启动时读环境变量，热更新不会重新加载。</p>
+        </div>
+      </section>
+
+      <section id="compass">
+        <div class="section-head">
+          <span class="section-no">10</span>
+          <h2 class="section-title">操作指南 B：MongoDB Compass 连接实录</h2>
+        </div>
+        <div class="card">
+          <p>Compass 和网页看的是<strong>同一个数据库</strong>。在网页上增删改后，Compass 点 Refresh 就能同步看到变化。</p>
+
+          <h4>1. 新建连接</h4>
+          <p>打开 MongoDB Compass → 点 <strong>New Connection</strong> → 选 <strong>Connect with MongoDB URI</strong>（保持 "Edit Connection String" 打开）。</p>
+
+          <h4>2. 填 URI 和 Name</h4>
+          <p>本地 MongoDB（推荐，本指南用的就是它）：</p>
+          <div class="code-wrap">
+            <span class="code-label">URI 框（只填这一行）</span>
+            <button class="copy-btn" type="button">复制</button>
+            <pre><code>mongodb://127.0.0.1:27017/bookstore</code></pre>
+          </div>
+          <p>Name 填 <code>bookstore-local</code>；Color 可留 No Color。</p>
+          <p>如果用 Atlas，URI 框填 Atlas 给你的完整 SRV 连接串，Name 填 <code>bookstore-atlas</code>：</p>
+          <div class="code-wrap">
+            <span class="code-label">Atlas URI 示例</span>
+            <button class="copy-btn" type="button">复制</button>
+            <pre><code>mongodb+srv://USERNAME:PASSWORD@cluster0.xxxxx.mongodb.net/bookstore?retryWrites=true&amp;w=majority</code></pre>
+          </div>
+          <div class="note danger"><strong>踩过的坑：</strong>曾经把 <code>PORT=3000</code> 误粘到 URI 框的第二行，那是后端 <code>.env</code> 的变量，不属于 Compass。URI 框只能有一行连接串。Atlas 密码若含 <code>@ : / #</code> 要 URL 编码，建议直接用纯字母数字密码。</div>
+          <p>点 <strong>Save &amp; Connect</strong>。</p>
+
+          <h4>3. 连接成功但列表为空？这是正常的</h4>
+          <p>MongoDB 是"懒创建"：只有真正写入数据时才会创建数据库和集合。刚连上时 <code>bookstore</code> 不显示，是因为还没跑 <code>npm run seed</code>。</p>
+
+          <h4>4. 灌数据后刷新查看</h4>
+          <p>在 <code>book-api</code> 里运行 <code>npm run seed</code> 看到 "Added 6 books" 后，回 Compass 点右上角 <strong>Refresh</strong>，左侧展开：</p>
+          <div class="code-wrap">
+            <span class="code-label">左侧路径</span>
+            <button class="copy-btn" type="button">复制</button>
+            <pre><code>bookstore → collections → books</code></pre>
+          </div>
+          <p>里面就是 6 条书的数据。Mongoose 模型叫 <code>Book</code>，默认对应复数集合 <code>books</code>。</p>
+
+          <h4>5. 观察前后端联动</h4>
+          <ul class="checklist">
+            <li>在网页新增一本书 → Compass Refresh → 多一条文档</li>
+            <li>在网页点 Delete → Compass Refresh → 少一条文档</li>
+            <li>在网页 Toggle fiction → Compass Refresh → 该文档 <code>fiction</code> 字段翻转</li>
+          </ul>
+          <div class="note ok"><strong>这就是 step-10 想让你理解的闭环：</strong>数据从 React 组件 → api.jsx → Express API → MongoDB，再原路返回渲染到屏幕。</div>
+        </div>
+      </section>
+
+      <section id="troubleshoot">
+        <div class="section-head">
+          <span class="section-no">11</span>
+          <h2 class="section-title">故障排查：按这个顺序看</h2>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>现象</th><th>常见原因</th><th>处理</th></tr></thead>
+              <tbody>
+                <tr><td>后端报 <code>Could not connect to MongoDB</code></td><td><code>.env</code> 连接串错、Atlas IP 未放行、密码错、MongoDB 没启动</td><td>检查 <code>book-api/.env</code>；本地用 <code>brew services start mongodb-community@8.0</code>；Atlas 检查 Network Access</td></tr>
+                <tr><td>前端报 <code>Cannot reach the API</code></td><td>后端没启动，或 <code>VITE_API_URL</code> 不对</td><td>确认后端在 3000；重启 <code>npm run dev</code></td></tr>
+                <tr><td>页面一直 loading</td><td>后端连上了但没返回，或数据库无数据</td><td>先浏览器开 <code>/api/books</code> 看是否有 JSON；没有就跑 <code>npm run seed</code></td></tr>
+                <tr><td>Compass 连不上 Atlas</td><td>Network Access 没放行当前 IP</td><td>Atlas → Network Access 添加当前 IP 或 <code>0.0.0.0/0</code></td></tr>
+                <tr><td>Compass 连不上本地</td><td>MongoDB 服务没启动</td><td><code>lsof -iTCP:27017</code> 看监听；<code>brew services start mongodb-community@8.0</code></td></tr>
+                <tr><td>Compass 里没有数据</td><td>没跑 seed</td><td><code>cd book-api &amp;&amp; npm run seed</code></td></tr>
+                <tr><td>误删了一本书</td><td>网页/Compass 都没有撤销按钮</td><td>重新 <code>npm run seed</code>（会恢复全部 6 本原始书）</td></tr>
+                <tr><td>改了配置不生效</td><td>环境变量只在启动时读取</td><td>改 <code>.env</code> 后重启对应服务</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="note ok"><strong>排查口诀：</strong>先在浏览器打开 <code>http://localhost:3000/api/books</code>。有 6 本书 → 问题在前端；没数据 → 问题在后端或数据库；后端连不上 → 问题在 <code>.env</code> 或 MongoDB 服务。第一个出异常的环节就是 bug 所在。</div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        基于 book-store-starter 与 checkpoints/step-04 至 step-10 源码整理 · 含对话中的 MongoDB Compass 与 Terminal 操作实录 · CSIS 3380 Module 10
+      </footer>
+    </main>
+  </div>
+
+  <button class="back-top" type="button" aria-label="返回顶部">↑</button>
+
+  <script>
+    document.querySelectorAll('.copy-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var code = btn.parentElement.querySelector('code');
+        if (!code) return;
+        var text = code.innerText;
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(function () {
+            btn.textContent = '已复制';
+            setTimeout(function () { btn.textContent = '复制'; }, 1400);
+          });
+        } else {
+          var area = document.createElement('textarea');
+          area.value = text;
+          document.body.appendChild(area);
+          area.select();
+          document.execCommand('copy');
+          document.body.removeChild(area);
+          btn.textContent = '已复制';
+          setTimeout(function () { btn.textContent = '复制'; }, 1400);
+        }
+      });
+    });
+
+    var topBtn = document.querySelector('.back-top');
+    window.addEventListener('scroll', function () {
+      topBtn.classList.toggle('show', window.scrollY > 480);
+    });
+    topBtn.addEventListener('click', function () {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    var links = Array.prototype.slice.call(document.querySelectorAll('.sidebar a'));
+    var sections = links.map(function (a) {
+      var href = a.getAttribute('href');
+      return href && href.charAt(0) === '#' ? document.querySelector(href) : null;
+    }).filter(Boolean);
+
+    if ('IntersectionObserver' in window) {
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          links.forEach(function (a) {
+            var href = a.getAttribute('href');
+            a.classList.toggle('active', href === '#' + entry.target.id);
+          });
+        });
+      }, { rootMargin: '-15% 0px -75% 0px' });
+      sections.forEach(function (s) { observer.observe(s); });
+    }
+  </script>
+</body>
+</html>
