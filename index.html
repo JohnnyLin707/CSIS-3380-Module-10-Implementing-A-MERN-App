@@ -490,6 +490,148 @@
       .card { padding: 18px; }
       .section-title { font-size: 1.3rem; }
     }
+
+    /* Wire It Up — PDF 原版分页呈现 */
+    .pdf-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 14px 0 18px;
+    }
+
+    .pdf-toolbar a {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: #fff;
+      color: var(--brand-dark);
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .pdf-toolbar a:hover {
+      border-color: var(--brand);
+      background: #eff6ff;
+      text-decoration: none;
+    }
+
+    .pdf-step-nav {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(205px, 1fr));
+      gap: 9px;
+      margin: 14px 0 20px;
+    }
+
+    .pdf-step-nav a {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      padding: 9px 11px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 0.84rem;
+      line-height: 1.4;
+    }
+
+    .pdf-step-nav a:hover {
+      border-color: var(--brand);
+      background: #eff6ff;
+      text-decoration: none;
+    }
+
+    .pdf-step-nav b {
+      flex: 0 0 auto;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--brand);
+    }
+
+    .pdf-step-nav small {
+      color: var(--muted);
+      font-size: 0.72rem;
+      white-space: nowrap;
+    }
+
+    .pdf-book {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      margin-top: 8px;
+    }
+
+    .pdf-page {
+      display: flex;
+      flex-direction: column;
+      margin: 0;
+      background: #fff;
+      border: 1px solid #d7dde6;
+      border-radius: 4px;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.12);
+      overflow: hidden;
+      scroll-margin-top: 20px;
+    }
+
+    .pdf-page img { order: 1; }
+    .pdf-page figcaption { order: 2; }
+    .pdf-page .pdf-text { order: 3; }
+
+    .pdf-page img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #fff;
+    }
+
+    .pdf-page figcaption {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 13px;
+      border-top: 1px solid var(--line);
+      background: #f8fafc;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+    }
+
+    .pdf-text { border-top: 1px solid var(--line); background: #fff; }
+
+    .pdf-text summary {
+      padding: 9px 13px;
+      cursor: pointer;
+      color: var(--brand-dark);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .pdf-text pre {
+      margin: 0;
+      padding: 0 13px 14px;
+      border-radius: 0;
+      background: #fff;
+      color: #334155;
+      font-size: 0.72rem;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    @media (max-width: 640px) {
+      .pdf-step-nav { grid-template-columns: 1fr; }
+      .pdf-page figcaption { flex-direction: column; gap: 2px; }
+    }
+
+    @media print {
+      .sidebar, .hero, .back-top, .footer, .pdf-toolbar, .pdf-step-nav, .pdf-text { display: none !important; }
+      .layout { display: block; max-width: none; padding: 0; }
+      main { max-width: none; }
+      .pdf-page { box-shadow: none; border: none; page-break-after: always; }
+    }
   </style>
 </head>
 <body>
@@ -507,6 +649,7 @@
         <li><a href="#deploy">部署顺序</a></li>
         <li><a href="#issues">常见问题</a></li>
         <li><a href="#reference">文件速查</a></li>
+        <li><a href="#wire-it-up">Wire It Up 原版教程</a></li>
       </ol>
     </aside>
 
@@ -929,8 +1072,1100 @@ npm run preview   # 打开 http://localhost:4173</code></pre>
         </div>
       </section>
 
+      <section id="wire-it-up">
+        <div class="section-head">
+          <span class="section-no">11</span>
+          <h2 class="section-title">Wire It Up: MERN Integration as a Team（PDF 原版）</h2>
+        </div>
+        <div class="card">
+          <p>以下按 <code>Wire-It-Up-MERN-Integration-Tutorial.pdf</code> 的原始顺序完整收录 35 页内容：从 Step 00 团队与计划，到 Step 12 集成配方与 Extra 部署扩展。每一页都以原版页面图片呈现，保留 PDF 的标题层级、步骤标题横线、代码块、表格、图示和页码；图片下方附有可展开的文字版，便于检索与复制。</p>
+          <div class="pdf-toolbar">
+            <a href="Wire-It-Up-MERN-Integration-Tutorial.pdf" target="_blank" rel="noopener">在新标签打开 PDF 原文件 ↗</a>
+            <a href="#wire-page-01">从第一页开始阅读 ↓</a>
+          </div>
+
+          <div class="pdf-step-nav" aria-label="按步骤跳转">
+            <a href="#wire-page-03"><b>00</b><span>Meet the team and the plan</span><small>p.3</small></a>
+            <a href="#wire-page-06"><b>01</b><span>Start the back end</span><small>p.6</small></a>
+            <a href="#wire-page-08"><b>02</b><span>Start the front end</span><small>p.8</small></a>
+            <a href="#wire-page-09"><b>03</b><span>Read the contracts, plan the wiring</span><small>p.9</small></a>
+            <a href="#wire-page-12"><b>04</b><span>One door to the server</span><small>p.12</small></a>
+            <a href="#wire-page-15"><b>05</b><span>Read: load the books</span><small>p.15</small></a>
+            <a href="#wire-page-18"><b>06</b><span>Derived data</span><small>p.18</small></a>
+            <a href="#wire-page-20"><b>07</b><span>Create: add a book</span><small>p.20</small></a>
+            <a href="#wire-page-23"><b>08</b><span>Delete: two levels down</span><small>p.23</small></a>
+            <a href="#wire-page-25"><b>09</b><span>Update: toggle fiction</span><small>p.25</small></a>
+            <a href="#wire-page-28"><b>10</b><span>Filter</span><small>p.28</small></a>
+            <a href="#wire-page-32"><b>11</b><span>Inspect and debug like a team</span><small>p.32</small></a>
+            <a href="#wire-page-34"><b>12</b><span>Wrap-up: the integration recipe</span><small>p.34</small></a>
+            <a href="#wire-page-35"><b>Extra</b><span>One command, and going online</span><small>p.35</small></a>
+          </div>
+
+          <div class="pdf-book">
+          <figure class="pdf-page" id="wire-page-01" aria-label="Wire It Up 教程第 1 页">
+            <img src="wire-it-up-pages/page-01.jpg" alt="Wire It Up MERN Integration 教程第 1 页：封面 / Cover" loading="eager" />
+            <details class="pdf-text"><summary>本页文字版（便于检索与复制）</summary><pre>C S I S  3 3 8 0  ·  M O D U L E  1 0  ·  F U L L  S T A C K  I N T E G R A T I O N
+Wire It Up: MERN Integration as a 
+Team
+Connect a team&#x27;s React components to a MongoDB-backed Express API, step by step
+In real companies, one person rarely builds a whole app. One developer builds the header, another the 
+form, another the list; a back-end team builds the API. Then someone has to connect all the pieces so 
+that the right data reaches the right component and every click ends up in the database. That job is 
+called integration, and today it is yours.
+You join the team of the Campus Book Store. The pieces already exist:
+•
+the Book Store API (Express + Mongoose + MongoDB) that you built in Module 8, and
+•
+seven React components, finished and tested by four teammates, each with a written contract.
+You will not change any of those files. You will write only two: api.jsx (the one file that talks to the 
+server) and App.jsx (the one component that holds the data and wires everyone together).
+Figure 1: the finished app. Each coloured box is a component a teammate built; you connect them
+1</pre></details>
+            <figcaption><span>Page 1 / 35</span><span>封面 / Cover</span></figcaption>
+          </figure>
+          <figure class="pdf-page" id="wire-page-02" aria-label="Wire It Up 教程第 2 页">
+            <img src="wire-it-up-pages/page-02.jpg" alt="Wire It Up MERN Integration 教程第 2 页：目录 / Contents" loading="lazy" />
+            <details class="pdf-text"><summary>本页文字版（便于检索与复制）</summary><pre>C O N T E N T S
+Step
+Topic
+Key idea
+Minutes
+00
+Meet the team and the plan
+roles, the component 
+diagram
+8
+01
+Start the back end
+book-api, seed, MongoDB
+7
+02
+Start the front end
+the component gallery
+5
+03
+Read the contracts, plan the wiring
+props in, calls out, team rules
+12
+04
+One door to the server
+.env, api.jsx, { data, 
+error }
+7
+05
+Read: load the books
+state in App, useEffect, 
+loading/error
+10
+06
+Derived data
+count and stats are worked 
+out, not stored
+5
+07
+Create: add a book
+callback up, POST, add to 
+state
+8
+08
+Delete: two levels down
+passing a callback through a 
+list
+6
+09
+Update: toggle fiction
+PUT, copy, map()
+7
+10
+Filter
+sibling components share 
+state
+6
+11
+Inspect and debug like a team
+React DevTools, Network tab
+7
+12
+Wrap-up: the integration recipe
+what to repeat in every 
+project
+2
+Extra
+One command, and going online (after 
+class)
+concurrently, free hosting
+Total
+90
+You need: Node 22 or newer, VS Code, Chrome or Firefox, and the MongoDB you used in Module 8: a 
+free MongoDB Atlas cluster, or MongoDB running on your computer. Today&#x27;s new free tool: the React 
+Developer Tools browser extension (Step 11).
+2</pre></details>
+            <figcaption><span>Page 2 / 35</span><span>目录 / Contents</span></figcaption>
+          </figure>
+          <figure class="pdf-page" id="wire-page-03" aria-label="Wire It Up 教程第 3 页">
+            <img src="wire-it-up-pages/page-03.jpg" alt="Wire It Up MERN Integration 教程第 3 页：Step 00 — Meet the team and the plan" loading="lazy" />
+            <details class="pdf-text"><summary>本页文字版（便于检索与复制）</summary><pre>H O W  T O  U S E  T H I S  H A N D O U T
+Your instructor works through each step at the front of the room and you type the code yourself. From 
+Step 04 on, each step ends with a Checkpoint folder in code/checkpoints/. If you fall behind, copy 
+that checkpoint&#x27;s client/src/ over yours (keep your own .env files) and carry on.
+Step 00 — Meet the team and the plan
+Goal: know who built what, and see the whole app on one page before you type anything.
+The team
+Figure 2: the Campus Book Store team. The components are finished; nobody has connected them yet
+Every component was built and tested on its own, with fake data, in a &quot;component gallery&quot;. That is 
+normal in a team: people work in parallel, and nobody waits for the API. The price is that, at the end, 
+somebody has to put the pieces together. That person is the Integration Lead: you.
+The component diagram
+A component diagram is the map a team agrees on before integration. It shows every part, who owns it, 
+what it needs (props in) and what it reports (calls out). Read it from the top down.
+3</pre></details>
+            <figcaption><span>Page 3 / 35</span><span>Step 00 — Meet the team and the plan</span></figcaption>
+          </figure>
+          <figure class="pdf-page" id="wire-page-04" aria-label="Wire It Up 教程第 4 页">
+            <img src="wire-it-up-pages/page-04.jpg" alt="Wire It Up MERN Integration 教程第 4 页：Wire It Up · PDF p.4" loading="lazy" />
+            <details class="pdf-text"><summary>本页文字版（便于检索与复制）</summary><pre>Figure 3: component diagram of the Campus Book Store front end and the API behind it
+4</pre></details>
+            <figcaption><span>Page 4 / 35</span><span>Wire It Up · PDF p.4</span></figcaption>
+          </figure>
+          <figure class="pdf-page" id="wire-page-05" aria-label="Wire It Up 教程第 5 页">
+            <img src="wire-it-up-pages/page-05.jpg" alt="Wire It Up MERN Integration 教程第 5 页：Wire It Up · PDF p.5" loading="lazy" />
+            <details class="pdf-text"><summary>本页文字版（便于检索与复制）</summary><pre>Part
+What it is
+What it needs from 
+you
+App.jsx
+The one parent that owns the shared data (state) and 
+the functions that change it
+You write it (Steps 05 
+to 10)
+api.jsx
+The only file that talks to the server, with fetch
+You write it (Step 04)
+book-api
+The Express + Mongoose API from Module 8, at 
+localhost:3000/api/books
+Start it (Step 01)
+Header, StatsBar, 
+StatusMessage
+Display only: they show what they are given
+Pass the right data
+AddBookForm, 
+FilterBar
+Report an event: &quot;a book was submitted&quot;, &quot;a filter was 
+clicked&quot;
+Pass a function to call
+BookList → BookCard
+Show the books; each card reports Delete and Toggle
+Pass the books and 
+two functions
+The one pattern behind every wire
+Every connection you make today is the same React pattern you already know from the props and state 
+modules, now used across a whole team&#x27;s work:
+Figure 4: data goes down as props; events come back up as callbacks
+I N  A  R E A L  T E A M
+Each teammate&#x27;s component arrived as a pull request that was reviewed and merged. The contract at the 
+top of each file is its interface: a promise about what it needs and what it does. If an interface does not 
+fit, you do not quietly edit someone else&#x27;s file; you adapt in your own code, or you ask the owner (open 
+an issue). That rule keeps four people from breaking each other&#x27;s work.
+5</pre></details>
+            <figcaption><span>Page 5 / 35</span><span>Wire It Up · PDF p.5</span></figcaption>
+          </figure>
+          <figure class="pdf-page" id="wire-page-06" aria-label="Wire It Up 教程第 6 页">
+            <img src="wire-it-up-pages/page-06.jpg" alt="Wire It Up MERN Integration 教程第 6 页：Step 01 — Start the back end" loading="lazy" />
+            <details class="pdf-text"><summary>本页文字版（便于检索与复制）</summary><pre>Step 01 — Start the back end
+Goal: the Book Store API running on port 3000 with six books in MongoDB.
+1. Make a folder book-store for today. Unzip book-store-starter.zip into it, so that you 
+have book-store/book-api/ and book-store/client/. book-api is the same project as 
+the final Book Store API from Module 8 (you may use your own copy instead).
+2. In book-api/, copy .env.example to .env and paste your MongoDB connection string, the 
+same one you used in Module 8. Keep the database name bookstore:
+ 
+MONGODB_URI=mongodb+srv://&lt;username&gt;:&lt;password&gt;@&lt;cluster-address&gt;.mongodb.net/
+bookstore?retryWrites=true&amp;w=majority
+PORT=3000
+ 
+L O C A L  M O N G O D B  I N S T E A D  O F  A T L A S ?
+Use MONGODB_URI=mongodb://127.0.0.1:27017/bookstore.
+3. Open a terminal (Terminal 1) and run:
+ 
+cd book-api
+npm install
+npm run seed
+npm start
+ 
+Figure 5: Terminal 1. Leave it running for the whole session
+6</pre></details>
+            <figcaption><span>Page 6 / 35</span><span>Step 01 — Start the back end</span></figcaption>
+          </figure>
+          <figure class="pdf-page" id="wire-page-07" aria-label="Wire It Up 教程第 7 页">
+            <img src="wire-it-up-pages/page-07.jpg" alt="Wire It Up MERN Integration 教程第 7 页：Step 02 — Start the front end" loading="lazy" />
+            <details class="pdf-text"><summary>本页文字版（便于检索与复制）</summary><pre>4. Open http://localhost:3000/api/books in the browser. You see a JSON array of six 
+books, each with an _id made by MongoDB.
+The API you were handed (back-end 
+team)
+GET /api/books
+all books, sorted by title
+POST /api/books
+create a book from the JSON body; answers 201 with the saved 
+book
+PUT /api/books/:id
+replace the book&#x27;s fields; answers 200 with the updated book
+DELETE /api/books/:id
+delete; answers 204 (no body)
+A bad id, or a missing title
+answers 400 { &quot;error&quot;: { &quot;message&quot;: &quot;...&quot; } }
+An id that does not exist
+answers 404 { &quot;message&quot;: &quot;Book not found.&quot; }
+N O T I C E  T H E  T W O  E R R O R  S H A P E S
+Most errors come back as { error: { message } }, but &quot;not found&quot; comes back as { message }. 
+Small mismatches like this are everyday integration work. You will handle both in one place (Step 04), so 
+no component ever has to care.
+Step 02 — Start the front end
+Goal: see the teammates&#x27; components working on their own, with fake data.
+1. Open a second terminal (Terminal 2). Leave Terminal 1 running.
+ 
+cd client
+npm install
+npm run dev
+ 
+7</pre></details>
+            <figcaption><span>Page 7 / 35</span><span>Step 02 — Start the front end</span></figcaption>
+          </figure>
+          <figure class="pdf-page" id="wire-page-08" aria-label="Wire It Up 教程第 8 页">
+            <img src="wire-it-up-pages/page-08.jpg" alt="Wire It Up MERN Integration 教程第 8 页：Step 02 — The component gallery" loading="lazy" />
+            <details class="pdf-text"><summary>本页文字版（便于检索与复制）</summary><pre>Figure 6: Terminal 2. Two servers now run side by side: the API on 3000, React on 5173
+2. Open http://localhost:5173. You see the Component Gallery the UI team left in App.jsx:
+Figure 7: the starter: every component on its own, with fake data
+3. Open the Console (F12) and click Delete, Mark as fiction, a filter button, and Add book. Each 
+component calls the function it was given, and the gallery only logs it:
+8</pre></details>
+            <figcaption><span>Page 8 / 35</span><span>Step 02 — The component gallery</span></figcaption>
+          </figure>
+          <figure class="pdf-page" id="wire-page-09" aria-label="Wire It Up 教程第 9 页">
+            <img src="wire-it-up-pages/page-09.jpg" alt="Wire It Up MERN Integration 教程第 9 页：Step 03 — Read the contracts, plan the wiring" loading="lazy" />
+            <details class="pdf-text"><summary>本页文字版（便于检索与复制）</summary><pre>onDelete fake-1
+onToggleFiction {_id: &#x27;fake-1&#x27;, title: &#x27;Sample Novel&#x27;, author: &#x27;A. Writer&#x27;, pages: 
+300, fiction: true}
+onChange fiction
+onAdd {title: &#x27;x&#x27;, author: &#x27;y&#x27;, pages: 12, fiction: false}
+ 
+That is the proof that the components work. What is missing is what should happen after they call: 
+nothing is saved, nothing changes on screen. Connecting that is your job.
+Folder or file in client/
+Owner
+You may edit it?
+src/components/*.jsx (7 files)
+Maya, Leo, Priya, 
+Sam
+No. Use them as their contract says
+src/dev/sampleBooks.jsx
+UI team
+No (it is only for the gallery)
+src/App.jsx
+You
+Yes: you replace the gallery
+src/api.jsx
+You
+Yes: you create it in Step 04
+TEAM-GUIDE.md
+the team
+Read it now
+Step 03 — Read the contracts, plan the wiring
+Goal: know exactly what every component needs before writing App. Ten minutes of reading saves an 
+hour of guessing.
+Read one contract together
+Open src/components/BookCard.jsx. The top of the file is its contract:
+9</pre></details>
+            <figcaption><span>Page 9 / 35</span><span>Step 03 — Read the contracts, plan the wiring</span></figcaption>
+          </figure>
+          <figure class="pdf-page" id="wire-page-10" aria-label="Wire It Up 教程第 10 页">
+            <img src="wire-it-up-pages/page-10.jpg" alt="Wire It Up MERN Integration 教程第 10 页：Wire It Up · PDF p.10" loading="lazy" />
+            <details class="pdf-text"><summary>本页文字版（便于检索与复制）</summary><pre>Figure 8: how to read a contract: props in, calls out, and the rules
+Two details here will matter later. onToggleFiction gets the whole book, while onDelete gets only the 
+id. And both are optional: if you do not pass onDelete, the card simply shows no Delete button. (That 
+is why the cards in Step 05 will have no buttons at first.)
+Read the other six (3 minutes, on your own)
+Open each file in src/components/ and answer these from the contracts alone, without reading any 
+JSX:
+1. What does AddBookForm send to onAdd? What type is pages?
+2. What should onAdd give back so that the form clears its boxes?
+3. Does FilterBar filter the books itself?
+4. Should StatsBar get all the books, or only the ones the filter shows?
+5. What does StatusMessage show when loading is false and error is null?
+A N S W E R S
+(1) { title, author, pages, fiction }, with pages already a Number. (2) true; anything else 
+keeps what the user typed. (3) No: it only reports the choice with onChange. (4) All of them: &quot;ALL the 
+books in the store&quot;. (5) Nothing at all.
+The team&#x27;s seven rules
+The team agreed on these rules (they are in TEAM-GUIDE.md). You will see each one in the code.
+10</pre></details>
+            <figcaption><span>Page 10 / 35</span><span>Wire It Up · PDF p.10</span></figcaption>
+          </figure>
+          <figure class="pdf-page" id="wire-page-11" aria-label="Wire It Up 教程第 11 页">
+            <img src="wire-it-up-pages/page-11.jpg" alt="Wire It Up MERN Integration 教程第 11 页：Wire It Up · PDF p.11" loading="lazy" />
+            <details class="pdf-text"><summary>本页文字版（便于检索与复制）</summary><pre>#
+Rule
+What it means in today&#x27;s code
+1
+Do not edit a teammate&#x27;s 
+component
+Only App.jsx and api.jsx change
+2
+One home for shared data
+books, loading, error, filter live in App
+3
+Data down, events up
+Props are nouns (books); callbacks are onX; App&#x27;s 
+functions are handleX
+4
+Only api.jsx talks to the 
+server
+No fetch in any component, not even in App
+5
+Do not store what you can 
+work out
+The count, the filtered list, the stats are computed
+6
+The server has the last word
+Change the screen after the API says OK, using what it 
+sent back
+7
+Every list item has a key
+key={book._id} (Priya already did this in BookList)
+The wiring plan
+Before writing code, an Integration Lead writes the plan down. Fill in the empty cells with your 
+instructor; the full plan is on the next page.
+Componen
+t
+Prop
+Value from App
+Header
+title, count
+&quot;Campus Book Store&quot;, ______
+StatusMes
+sage
+loading, error
+______
+AddBookF
+orm
+onAdd
+______
+FilterBar
+value, onChange
+______
+BookList
+books, onToggleFiction, onDelete
+______
+StatsBar
+books
+______
+11</pre></details>
+            <figcaption><span>Page 11 / 35</span><span>Wire It Up · PDF p.11</span></figcaption>
+          </figure>
+          <figure class="pdf-page" id="wire-page-12" aria-label="Wire It Up 教程第 12 页">
+            <img src="wire-it-up-pages/page-12.jpg" alt="Wire It Up MERN Integration 教程第 12 页：Step 04 — One door to the server" loading="lazy" />
+            <details class="pdf-text"><summary>本页文字版（便于检索与复制）</summary><pre>The plan. This is the table you will build, one row per step.
+Component
+Prop
+Value from App
+Step
+Header
+title, count
+&quot;Campus Book Store&quot;, books.length
+05
+StatusMess
+age
+loading, error
+the loading and error state
+05
+BookList
+books
+books, later visibleBooks
+05, 10
+StatsBar
+books
+books (always all of them)
+06
+AddBookFo
+rm
+onAdd
+handleAdd
+07
+BookList
+onDelete
+handleDelete
+08
+BookList
+onToggleFiction
+handleToggleFiction
+09
+FilterBar
+value, onChange
+filter, setFilter
+10
+State in 
+App
+Starts as
+Why App owns it
+books
+[]
+Header, BookList and StatsBar all need it
+loading
+true
+Only App knows when the first load ends; StatusMessage shows it
+error
+null
+Any API call in App can fail; StatusMessage shows it
+filter
+&#x27;all&#x27;
+FilterBar sets it but BookList&#x27;s books depend on it: two siblings, so it lives in 
+their parent
+Step 04 — One door to the server
+Goal: one small file, api.jsx, that every API call goes through.
+12</pre></details>
+            <figcaption><span>Page 12 / 35</span><span>Step 04 — One door to the server</span></figcaption>
+          </figure>
+          <figure class="pdf-page" id="wire-page-13" aria-label="Wire It Up 教程第 13 页">
+            <img src="wire-it-up-pages/page-13.jpg" alt="Wire It Up MERN Integration 教程第 13 页：Wire It Up · PDF p.13" loading="lazy" />
+            <details class="pdf-text"><summary>本页文字版（便于检索与复制）</summary><pre>Figure 9: wiring board, Step 04: App gets its door to the server
+1. In client/, copy .env.example to .env. It holds one line, the API&#x27;s address:
+ 
+VITE_API_URL=http://localhost:3000
+ 
+2. Restart npm run dev in Terminal 2 (Ctrl + C, then npm run dev). Vite reads .env only when it 
+starts.
+3. Create src/api.jsx:
+ 
+// api.jsx · the ONE place where the app talks to the Book Store API.
+// Components never call fetch. App.jsx imports these four functions.
+const API_URL = import.meta.env.VITE_API_URL
+ 
+if (!API_URL) {
+  throw new Error(&#x27;Missing VITE_API_URL: check client/.env, then restart npm run 
+dev.&#x27;)
+}
+ 
+// Sends one request and always gives back { data, error }.
+// error is a message for the user, or null when it worked.
+async function request(path, method = &#x27;GET&#x27;, body) {
+  try {
+    const res = await fetch(API_URL + path, {
+      method,
+      headers: body ? { &#x27;Content-Type&#x27;: &#x27;application/json&#x27; } : {},
+      body: body ? JSON.stringify(body) : undefined,
+    })
+13</pre></details>
+            <figcaption><span>Page 13 / 35</span><span>Wire It Up · PDF p.13</span></figcaption>
+          </figure>
+          <figure class="pdf-page" id="wire-page-14" aria-label="Wire It Up 教程第 14 页">
+            <img src="wire-it-up-pages/page-14.jpg" alt="Wire It Up MERN Integration 教程第 14 页：Wire It Up · PDF p.14" loading="lazy" />
+            <details class="pdf-text"><summary>本页文字版（便于检索与复制）</summary><pre>const data = res.status === 204 ? null : await res.json()   // 204 = done, no 
+body
+    if (!res.ok) {
+      return { data: null, error: data?.error?.message || data?.message || `Error $
+{res.status}` }
+    }
+    return { data, error: null }
+  } catch {
+    return { data: null, error: &#x27;Cannot reach the API. Is book-api running?&#x27; }
+  }
+}
+ 
+export function getBooks() {
+  return request(&#x27;/api/books&#x27;)
+}
+ 
+export function addBook(book) {
+  return request(&#x27;/api/books&#x27;, &#x27;POST&#x27;, book)
+}
+ 
+export function updateBook(id, book) {
+  return request(`/api/books/${id}`, &#x27;PUT&#x27;, book)
+}
+ 
+export function deleteBook(id) {
+  return request(`/api/books/${id}`, &#x27;DELETE&#x27;)
+}
+ 
+Figure 10: what request() does with every call: App always gets back { data, error }
+14</pre></details>
+            <figcaption><span>Page 14 / 35</span><span>Wire It Up · PDF p.14</span></figcaption>
+          </figure>
+          <figure class="pdf-page" id="wire-page-15" aria-label="Wire It Up 教程第 15 页">
+            <img src="wire-it-up-pages/page-15.jpg" alt="Wire It Up MERN Integration 教程第 15 页：Step 05 — Read: load the books" loading="lazy" />
+            <details class="pdf-text"><summary>本页文字版（便于检索与复制）</summary><pre>Line
+Why
+import.meta.env.VITE_API_URL
+Vite puts variables that start with VITE_ from .env 
+here. Online, only .env changes.
+res.status === 204 ? null : ...
+DELETE answers 204 with no body; calling 
+res.json() on it would throw.
+data?.error?.message, then 
+data?.message
+Handles both error shapes from Step 01, in one place.
+catch { ... }
+fetch only throws when the server cannot be reached 
+at all.
+four small export functions
+App reads like plain English: addBook(book), not 
+fetch(...) with options.
+4. Test it before using it. You do not need any component for this. In the browser, open the Console 
+and type:
+ 
+const api = await import(&#x27;/src/api.jsx&#x27;)
+await api.getBooks()
+await api.deleteBook(&#x27;abc&#x27;)
+ 
+You get { data: Array(6), error: null }, then { data: null, error: &#x27;That is not 
+a valid book id.&#x27; }. The door works, and so does the error handling.
+Checkpoint: code/checkpoints/step-04-api
+Step 05 — Read: load the books
+Goal: replace the gallery with the real App: real books from MongoDB, with loading and error messages.
+15</pre></details>
+            <figcaption><span>Page 15 / 35</span><span>Step 05 — Read: load the books</span></figcaption>
+          </figure>
+          <figure class="pdf-page" id="wire-page-16" aria-label="Wire It Up 教程第 16 页">
+            <img src="wire-it-up-pages/page-16.jpg" alt="Wire It Up MERN Integration 教程第 16 页：Wire It Up · PDF p.16" loading="lazy" />
+            <details class="pdf-text"><summary>本页文字版（便于检索与复制）</summary><pre>Figure 11: wiring board, Step 05: three components get their first real data
+Replace everything in src/App.jsx with:
+ 
+// App.jsx · Integration Lead: the one component that holds the shared data
+import { useEffect, useState } from &#x27;react&#x27;
+import { getBooks } from &#x27;./api.jsx&#x27;
+import Header from &#x27;./components/Header.jsx&#x27;
+import StatusMessage from &#x27;./components/StatusMessage.jsx&#x27;
+import BookList from &#x27;./components/BookList.jsx&#x27;
+ 
+export default function App() {
+  // 1. STATE: the data more than one component needs
+  const [books, setBooks] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+ 
+  // 2. LOAD: once, when App first appears
+  useEffect(() =&gt; {
+    async function loadBooks() {
+      const { data, error } = await getBooks()
+      if (error) {
+        setError(error)
+      } else {
+        setBooks(data)
+      }
+      setLoading(false)
+    }
+    loadBooks()
+  }, [])
+ 
+  // 3. WIRE: give every component what its contract asks for
+  return (
+    &lt;&gt;
+      &lt;Header title=&quot;Campus Book Store&quot; count={books.length} /&gt;
+16</pre></details>
+            <figcaption><span>Page 16 / 35</span><span>Wire It Up · PDF p.16</span></figcaption>
+          </figure>
+          <figure class="pdf-page" id="wire-page-17" aria-label="Wire It Up 教程第 17 页">
+            <img src="wire-it-up-pages/page-17.jpg" alt="Wire It Up MERN Integration 教程第 17 页：Wire It Up · PDF p.17" loading="lazy" />
+            <details class="pdf-text"><summary>本页文字版（便于检索与复制）</summary><pre>&lt;main&gt;
+        &lt;StatusMessage loading={loading} error={error} /&gt;
+        &lt;BookList books={books} /&gt;
+      &lt;/main&gt;
+    &lt;/&gt;
+  )
+}
+ 
+Every App you write today has the same three parts, in this order:
+1. STATE. The data that more than one component needs (team rule 2). loading starts as true 
+because the page opens before the books arrive.
+2. LOAD. useEffect with an empty dependency array [] runs once, after App first appears. The 
+function inside is async, because useEffect itself must not be.
+3. WIRE. Give each component exactly the props its contract lists, with the exact names.
+Figure 12: Step 05: the six books from MongoDB. No buttons yet: BookList&#x27;s callbacks are optional
+Try it: what the user sees when the API is down. Stop the API in Terminal 1 (Ctrl + C) and reload the 
+page. Sam&#x27;s StatusMessage shows the message from api.jsx:
+Figure 13: the API is not running: the error reaches the user through StatusMessage
+17</pre></details>
+            <figcaption><span>Page 17 / 35</span><span>Wire It Up · PDF p.17</span></figcaption>
+          </figure>
+          <figure class="pdf-page" id="wire-page-18" aria-label="Wire It Up 教程第 18 页">
+            <img src="wire-it-up-pages/page-18.jpg" alt="Wire It Up MERN Integration 教程第 18 页：Step 06 — Derived data" loading="lazy" />
+            <details class="pdf-text"><summary>本页文字版（便于检索与复制）</summary><pre>Start the API again (npm start) and reload.
+T W O  G E T  R E Q U E S T S ?
+Open the Network tab and reload: you may see books requested twice. In development, React&#x27;s 
+StrictMode (in main.jsx) runs effects twice on purpose, to help you find effects that are not safe to 
+repeat. A GET is safe to repeat. Built for production, it runs once.
+Checkpoint: code/checkpoints/step-05-read
+Step 06 — Derived data
+Goal: connect Maya&#x27;s StatsBar, and learn the rule that keeps numbers from going out of date.
+Figure 14: wiring board, Step 06: StatsBar gets the books
+1. Import StatsBar, and put StatsBar and BookList side by side in the team&#x27;s layout class:
+ 
+import StatsBar from &#x27;./components/StatsBar.jsx&#x27;
+ 
+18</pre></details>
+            <figcaption><span>Page 18 / 35</span><span>Step 06 — Derived data</span></figcaption>
+          </figure>
+          <figure class="pdf-page" id="wire-page-19" aria-label="Wire It Up 教程第 19 页">
+            <img src="wire-it-up-pages/page-19.jpg" alt="Wire It Up MERN Integration 教程第 19 页：Step 06 — StatsBar / BookCard details" loading="lazy" />
+            <details class="pdf-text"><summary>本页文字版（便于检索与复制）</summary><pre>&lt;StatusMessage loading={loading} error={error} /&gt;
+        &lt;div className=&quot;layout&quot;&gt;
+          &lt;div className=&quot;side&quot;&gt;
+            &lt;StatsBar books={books} /&gt;
+          &lt;/div&gt;
+          &lt;BookList books={books} /&gt;
+        &lt;/div&gt;
+ 
+That is all. You did not compute any statistics: StatsBar&#x27;s contract says it &quot;works the numbers out itself&quot;. 
+And you did not store the header&#x27;s count either: count={books.length} is worked out on every 
+render.
+Figure 15: state vs derived data: keep books in state, compute everything else from it
+W H Y  N O T  C O N S T  [ C O U N T ,  S E T C O U N T ]  =  U S E S T A T E ( 0 ) ?
+Because then there are two copies of the same fact, and every add and delete must update both. Forget 
+one setCount and the header lies. When a value can be computed from state, compute it (team rule 5).
+19</pre></details>
+            <figcaption><span>Page 19 / 35</span><span>Step 06 — StatsBar / BookCard details</span></figcaption>
+          </figure>
+          <figure class="pdf-page" id="wire-page-20" aria-label="Wire It Up 教程第 20 页">
+            <img src="wire-it-up-pages/page-20.jpg" alt="Wire It Up MERN Integration 教程第 20 页：Step 07 — Create: add a book" loading="lazy" />
+            <details class="pdf-text"><summary>本页文字版（便于检索与复制）</summary><pre>Figure 16: Step 06: the store stats appear next to the books
+Checkpoint: code/checkpoints/step-06-derived
+Step 07 — Create: add a book
+Goal: Leo&#x27;s form saves a real book in MongoDB, and the new book appears without reloading.
+Figure 17: wiring board, Step 07: AddBookForm reports to handleAdd
+20</pre></details>
+            <figcaption><span>Page 20 / 35</span><span>Step 07 — Create: add a book</span></figcaption>
+          </figure>
+          <figure class="pdf-page" id="wire-page-21" aria-label="Wire It Up 教程第 21 页">
+            <img src="wire-it-up-pages/page-21.jpg" alt="Wire It Up MERN Integration 教程第 21 页：Wire It Up · PDF p.21" loading="lazy" />
+            <details class="pdf-text"><summary>本页文字版（便于检索与复制）</summary><pre>1. Import addBook and the form:
+ 
+import { getBooks, addBook } from &#x27;./api.jsx&#x27;
+import AddBookForm from &#x27;./components/AddBookForm.jsx&#x27;
+ 
+2. Add a HANDLERS section after the useEffect, and rename the comment of the last section to 
+// 4. WIRE:
+ 
+  // 3. HANDLERS: what App does when a component reports an event
+  async function handleAdd(newBook) {
+    const { data, error } = await addBook(newBook)
+    if (error) {
+      setError(error)
+      return false              // AddBookForm keeps what the user typed
+    }
+    setBooks([...books, data])  // data = the saved book, with its new _id
+    setError(null)
+    return true                 // AddBookForm clears its boxes
+  }
+ 
+3. Put the form at the top of the side column:
+ 
+            &lt;AddBookForm onAdd={handleAdd} /&gt;
+            &lt;StatsBar books={books} /&gt;
+ 
+Follow one click all the way through the stack:
+21</pre></details>
+            <figcaption><span>Page 21 / 35</span><span>Wire It Up · PDF p.21</span></figcaption>
+          </figure>
+          <figure class="pdf-page" id="wire-page-22" aria-label="Wire It Up 教程第 22 页">
+            <img src="wire-it-up-pages/page-22.jpg" alt="Wire It Up MERN Integration 教程第 22 页：Wire It Up · PDF p.22" loading="lazy" />
+            <details class="pdf-text"><summary>本页文字版（便于检索与复制）</summary><pre>Figure 18: one click on Add book, from the form to MongoDB and back to the screen
+Three things to notice:
+•
+The contract decided the return value. return true and return false are not React rules; 
+they are what Leo&#x27;s contract asks for.
+•
+data, not newBook, goes into state. Only the server&#x27;s answer has the new _id, and every card 
+needs an _id for its key and for Delete (team rule 6).
+•
+[...books, data] makes a new array. books.push(data) would change the old array, and 
+React would not notice.
+Try it. Add Refactoring by Martin Fowler, 448 pages. It appears at once, the header says 7 books, and 
+the stats change. Open the Network tab: you see a POST to books with status 201.
+22</pre></details>
+            <figcaption><span>Page 22 / 35</span><span>Wire It Up · PDF p.22</span></figcaption>
+          </figure>
+          <figure class="pdf-page" id="wire-page-23" aria-label="Wire It Up 教程第 23 页">
+            <img src="wire-it-up-pages/page-23.jpg" alt="Wire It Up MERN Integration 教程第 23 页：Step 08 — Delete: two levels down" loading="lazy" />
+            <details class="pdf-text"><summary>本页文字版（便于检索与复制）</summary><pre>Figure 19: Step 07: the new book is saved, shown, and counted
+Checkpoint: code/checkpoints/step-07-create
+Step 08 — Delete: two levels down
+Goal: the Delete button on each card removes the book, from the screen and from MongoDB.
+23</pre></details>
+            <figcaption><span>Page 23 / 35</span><span>Step 08 — Delete: two levels down</span></figcaption>
+          </figure>
+          <figure class="pdf-page" id="wire-page-24" aria-label="Wire It Up 教程第 24 页">
+            <img src="wire-it-up-pages/page-24.jpg" alt="Wire It Up MERN Integration 教程第 24 页：Wire It Up · PDF p.24" loading="lazy" />
+            <details class="pdf-text"><summary>本页文字版（便于检索与复制）</summary><pre>Figure 20: wiring board, Step 08: onDelete goes through BookList to every BookCard
+The Delete button lives in BookCard, but App does not render BookCard; BookList does. Read BookList&#x27;s 
+contract again: it takes onDelete and &quot;passes it on to every BookCard&quot;. So you only talk to BookList.
+1. Import deleteBook (import { getBooks, addBook, deleteBook } from 
+&#x27;./api.jsx&#x27;).
+2. Add the handler under handleAdd:
+ 
+  async function handleDelete(id) {
+    const { error } = await deleteBook(id)
+    if (error) {
+      setError(error)
+      return
+    }
+    setBooks(books.filter((book) =&gt; book._id !== id))
+    setError(null)
+  }
+ 
+3. Pass it to BookList:
+ 
+          &lt;BookList books={books} onDelete={handleDelete} /&gt;
+ 
+24</pre></details>
+            <figcaption><span>Page 24 / 35</span><span>Wire It Up · PDF p.24</span></figcaption>
+          </figure>
+          <figure class="pdf-page" id="wire-page-25" aria-label="Wire It Up 教程第 25 页">
+            <img src="wire-it-up-pages/page-25.jpg" alt="Wire It Up MERN Integration 教程第 25 页：Step 09 — Update: toggle fiction" loading="lazy" />
+            <details class="pdf-text"><summary>本页文字版（便于检索与复制）</summary><pre>Figure 21: the callback goes down two levels; the id comes back up
+Try it. The Delete buttons appear (the prop is no longer missing). Delete Refactoring. It disappears, and 
+it is still gone after a reload, because it was deleted in MongoDB too. In the Network tab you see a 
+DELETE with status 204.
+W H Y  F I L T E R  A N D  N O T  A  R E L O A D ?
+You could call getBooks() again after every change. It works, but it downloads the whole list for one 
+change. Since the server said OK, you already know the new list: every book except that one.
+Checkpoint: code/checkpoints/step-08-delete
+Step 09 — Update: toggle fiction
+Goal: &quot;Mark as fiction&quot; and &quot;Mark as non-fiction&quot; save the change with a PUT.
+25</pre></details>
+            <figcaption><span>Page 25 / 35</span><span>Step 09 — Update: toggle fiction</span></figcaption>
+          </figure>
+          <figure class="pdf-page" id="wire-page-26" aria-label="Wire It Up 教程第 26 页">
+            <img src="wire-it-up-pages/page-26.jpg" alt="Wire It Up MERN Integration 教程第 26 页：Wire It Up · PDF p.26" loading="lazy" />
+            <details class="pdf-text"><summary>本页文字版（便于检索与复制）</summary><pre>Figure 22: wiring board, Step 09: onToggleFiction joins onDelete
+1. Import updateBook too: import { getBooks, addBook, updateBook, 
+deleteBook } from &#x27;./api.jsx&#x27;.
+2. Add the handler under handleDelete:
+ 
+  async function handleToggleFiction(book) {
+    const changed = { ...book, fiction: !book.fiction }       // a copy, never edit 
+state
+    const { data, error } = await updateBook(book._id, changed)
+    if (error) {
+      setError(error)
+      return
+    }
+    setBooks(books.map((b) =&gt; (b._id === data._id ? data : b)))
+    setError(null)
+  }
+ 
+3. Pass both callbacks to BookList:
+ 
+          &lt;BookList
+            books={books}
+            onToggleFiction={handleToggleFiction}
+            onDelete={handleDelete}
+          /&gt;
+ 
+26</pre></details>
+            <figcaption><span>Page 26 / 35</span><span>Wire It Up · PDF p.26</span></figcaption>
+          </figure>
+          <figure class="pdf-page" id="wire-page-27" aria-label="Wire It Up 教程第 27 页">
+            <img src="wire-it-up-pages/page-27.jpg" alt="Wire It Up MERN Integration 教程第 27 页：Wire It Up · PDF p.27" loading="lazy" />
+            <details class="pdf-text"><summary>本页文字版（便于检索与复制）</summary><pre>Figure 23: update, from the card to the database and back
+Piece
+Why it is written this way
+(book), not (id)
+Priya&#x27;s contract sends the whole book. Good for us: the 
+API&#x27;s PUT replaces all fields, so we must send all of them 
+anyway.
+{ ...book, fiction: !
+book.fiction }
+A copy with one field changed. book.fiction = !
+book.fiction would edit the object inside state.
+books.map(...)
+Builds a new array where the one changed book is 
+swapped for the server&#x27;s version.
+Try it. Click Mark as fiction on Clean Code. The badge, the button and the stats change. Reload: the 
+change is still there.
+27</pre></details>
+            <figcaption><span>Page 27 / 35</span><span>Wire It Up · PDF p.27</span></figcaption>
+          </figure>
+          <figure class="pdf-page" id="wire-page-28" aria-label="Wire It Up 教程第 28 页">
+            <img src="wire-it-up-pages/page-28.jpg" alt="Wire It Up MERN Integration 教程第 28 页：Step 10 — Filter" loading="lazy" />
+            <details class="pdf-text"><summary>本页文字版（便于检索与复制）</summary><pre>Figure 24: Step 09: every card can now be updated and deleted
+Checkpoint: code/checkpoints/step-09-update
+Step 10 — Filter
+Goal: Sam&#x27;s FilterBar chooses which books BookList shows.
+28</pre></details>
+            <figcaption><span>Page 28 / 35</span><span>Step 10 — Filter</span></figcaption>
+          </figure>
+          <figure class="pdf-page" id="wire-page-29" aria-label="Wire It Up 教程第 29 页">
+            <img src="wire-it-up-pages/page-29.jpg" alt="Wire It Up MERN Integration 教程第 29 页：Wire It Up · PDF p.29" loading="lazy" />
+            <details class="pdf-text"><summary>本页文字版（便于检索与复制）</summary><pre>Figure 25: wiring board, Step 10: FilterBar is wired, and BookList gets visibleBooks
+FilterBar and BookList are siblings: one sets the filter, the other depends on it. Neither can hold the 
+filter, so it lives in their parent, App (team rule 2). This is exactly Figure 4.
+1. Import FilterBar: import FilterBar from &#x27;./components/FilterBar.jsx&#x27;.
+2. Add one more piece of state, under error:
+ 
+  const [filter, setFilter] = useState(&#x27;all&#x27;)    // &#x27;all&#x27; | &#x27;fiction&#x27; | &#x27;nonfiction&#x27;
+ 
+3. Before the return, work out the books to show, and renumber the last comment to // 5. 
+WIRE:
+ 
+  // 4. DERIVED: worked out from state on every render, never stored
+  const visibleBooks = books.filter((book) =&gt; {
+    if (filter === &#x27;fiction&#x27;) return book.fiction
+    if (filter === &#x27;nonfiction&#x27;) return !book.fiction
+    return true                                  // &#x27;all&#x27;
+  })
+ 
+4. Put FilterBar above the list, and give the list visibleBooks:
+29</pre></details>
+            <figcaption><span>Page 29 / 35</span><span>Wire It Up · PDF p.29</span></figcaption>
+          </figure>
+          <figure class="pdf-page" id="wire-page-30" aria-label="Wire It Up 教程第 30 页">
+            <img src="wire-it-up-pages/page-30.jpg" alt="Wire It Up MERN Integration 教程第 30 页：Wire It Up · PDF p.30" loading="lazy" />
+            <details class="pdf-text"><summary>本页文字版（便于检索与复制）</summary><pre>&lt;div&gt;
+            &lt;FilterBar value={filter} onChange={setFilter} /&gt;
+            &lt;BookList
+              books={visibleBooks}
+              onToggleFiction={handleToggleFiction}
+              onDelete={handleDelete}
+            /&gt;
+          &lt;/div&gt;
+ 
+onChange={setFilter} needs no handler of its own: FilterBar calls onChange(&#x27;fiction&#x27;), 
+which is setFilter(&#x27;fiction&#x27;). No API call either: filtering only changes what we show.
+Figure 26: the finished app with the Fiction filter on. The header and the stats still count all six books
+C H E C K  Y O U R  U N D E R S T A N D I N G
+With the Fiction filter on, the header still says 6 books. Why? And what one change would make it count 
+only the books shown? (Answer: Header gets books.length, not visibleBooks.length. Which one 
+is right is a product decision, not a coding one: in a team you would ask.)
+Your finished App.jsx:
+30</pre></details>
+            <figcaption><span>Page 30 / 35</span><span>Wire It Up · PDF p.30</span></figcaption>
+          </figure>
+          <figure class="pdf-page" id="wire-page-31" aria-label="Wire It Up 教程第 31 页">
+            <img src="wire-it-up-pages/page-31.jpg" alt="Wire It Up MERN Integration 教程第 31 页：Wire It Up · PDF p.31" loading="lazy" />
+            <details class="pdf-text"><summary>本页文字版（便于检索与复制）</summary><pre>// App.jsx · Integration Lead: the one component that holds the shared data
+import { useEffect, useState } from &#x27;react&#x27;
+import { getBooks, addBook, updateBook, deleteBook } from &#x27;./api.jsx&#x27;
+import Header from &#x27;./components/Header.jsx&#x27;
+import StatusMessage from &#x27;./components/StatusMessage.jsx&#x27;
+import AddBookForm from &#x27;./components/AddBookForm.jsx&#x27;
+import FilterBar from &#x27;./components/FilterBar.jsx&#x27;
+import BookList from &#x27;./components/BookList.jsx&#x27;
+import StatsBar from &#x27;./components/StatsBar.jsx&#x27;
+ 
+export default function App() {
+  // 1. STATE: the data more than one component needs
+  const [books, setBooks] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+  const [filter, setFilter] = useState(&#x27;all&#x27;)    // &#x27;all&#x27; | &#x27;fiction&#x27; | &#x27;nonfiction&#x27;
+ 
+  // 2. LOAD: once, when App first appears
+  useEffect(() =&gt; {
+    async function loadBooks() {
+      const { data, error } = await getBooks()
+      if (error) {
+        setError(error)
+      } else {
+        setBooks(data)
+      }
+      setLoading(false)
+    }
+    loadBooks()
+  }, [])
+ 
+  // 3. HANDLERS: what App does when a component reports an event
+  async function handleAdd(newBook) {
+    const { data, error } = await addBook(newBook)
+    if (error) {
+      setError(error)
+      return false              // AddBookForm keeps what the user typed
+    }
+    setBooks([...books, data])  // data = the saved book, with its new _id
+    setError(null)
+    return true                 // AddBookForm clears its boxes
+  }
+ 
+  async function handleDelete(id) {
+    const { error } = await deleteBook(id)
+    if (error) {
+      setError(error)
+      return
+    }
+    setBooks(books.filter((book) =&gt; book._id !== id))
+    setError(null)
+  }
+ 
+  async function handleToggleFiction(book) {
+    const changed = { ...book, fiction: !book.fiction }       // a copy, never edit 
+state
+    const { data, error } = await updateBook(book._id, changed)
+31</pre></details>
+            <figcaption><span>Page 31 / 35</span><span>Wire It Up · PDF p.31</span></figcaption>
+          </figure>
+          <figure class="pdf-page" id="wire-page-32" aria-label="Wire It Up 教程第 32 页">
+            <img src="wire-it-up-pages/page-32.jpg" alt="Wire It Up MERN Integration 教程第 32 页：Step 11 — Inspect and debug like a team" loading="lazy" />
+            <details class="pdf-text"><summary>本页文字版（便于检索与复制）</summary><pre>if (error) {
+      setError(error)
+      return
+    }
+    setBooks(books.map((b) =&gt; (b._id === data._id ? data : b)))
+    setError(null)
+  }
+ 
+  // 4. DERIVED: worked out from state on every render, never stored
+  const visibleBooks = books.filter((book) =&gt; {
+    if (filter === &#x27;fiction&#x27;) return book.fiction
+    if (filter === &#x27;nonfiction&#x27;) return !book.fiction
+    return true                                  // &#x27;all&#x27;
+  })
+ 
+  // 5. WIRE: give every component what its contract asks for
+  return (
+    &lt;&gt;
+      &lt;Header title=&quot;Campus Book Store&quot; count={books.length} /&gt;
+      &lt;main&gt;
+        &lt;StatusMessage loading={loading} error={error} /&gt;
+        &lt;div className=&quot;layout&quot;&gt;
+          &lt;div className=&quot;side&quot;&gt;
+            &lt;AddBookForm onAdd={handleAdd} /&gt;
+            &lt;StatsBar books={books} /&gt;
+          &lt;/div&gt;
+          &lt;div&gt;
+            &lt;FilterBar value={filter} onChange={setFilter} /&gt;
+            &lt;BookList
+              books={visibleBooks}
+              onToggleFiction={handleToggleFiction}
+              onDelete={handleDelete}
+            /&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/main&gt;
+    &lt;/&gt;
+  )
+}
+ 
+Checkpoint: code/checkpoints/step-10-filter (the finished app)
+Step 11 — Inspect and debug like a team
+Goal: see the props flowing, and know where to look when a wire is broken.
+React Developer Tools (free browser extension)
+1. Install React Developer Tools from the Chrome Web Store (or Firefox Add-ons). It is free and made 
+by the React team.
+32</pre></details>
+            <figcaption><span>Page 32 / 35</span><span>Step 11 — Inspect and debug like a team</span></figcaption>
+          </figure>
+          <figure class="pdf-page" id="wire-page-33" aria-label="Wire It Up 教程第 33 页">
+            <img src="wire-it-up-pages/page-33.jpg" alt="Wire It Up MERN Integration 教程第 33 页：Wire It Up · PDF p.33" loading="lazy" />
+            <details class="pdf-text"><summary>本页文字版（便于检索与复制）</summary><pre>2. Reload the app, open DevTools (F12), and choose the new 
+ Components
+⚛
+ tab.
+3. Click a BookCard in the tree. On the right you see the exact props it received: the book object and 
+the two functions, with their names from App.
+Figure 27: React DevTools shows every component and the props it received
+Click App and look under hooks: you see the four State values. Click a filter button and watch filter 
+change, then BookList&#x27;s books change with it. This is the component diagram, live.
+Where to look
+Figure 28: four places to look, in the order the data travels
+33</pre></details>
+            <figcaption><span>Page 33 / 35</span><span>Wire It Up · PDF p.33</span></figcaption>
+          </figure>
+          <figure class="pdf-page" id="wire-page-34" aria-label="Wire It Up 教程第 34 页">
+            <img src="wire-it-up-pages/page-34.jpg" alt="Wire It Up MERN Integration 教程第 34 页：Step 12 — Wrap-up: the integration recipe" loading="lazy" />
+            <details class="pdf-text"><summary>本页文字版（便于检索与复制）</summary><pre>The integration bugs everyone makes
+What you see
+Usual cause
+Fix
+Console: onAdd is 
+not a function
+The prop was not passed, or misspelled 
+(onadd, onAddBook)
+Copy the prop name from the 
+contract
+No Delete buttons on 
+the cards
+onDelete not passed to BookList (it is 
+optional)
+&lt;BookList ... 
+onDelete={handleDelete} /&gt;
+Error: Missing 
+VITE_API_URL
+No client/.env, or dev server not 
+restarted
+Create it, restart npm run dev
+&quot;Cannot reach the 
+API&quot;
+book-api not running, or wrong port in 
+.env
+Start it in Terminal 1; check the 
+URL
+A change shows only 
+after a reload
+The API call worked, but state was not 
+updated
+Call setBooks(...) after the OK
+A change is lost after 
+a reload
+State was updated, but the API call failed 
+or was never made
+Look in the Network tab; show 
+error
+The header count 
+changes with the 
+filter
+visibleBooks passed where books 
+was meant
+Re-read the plan from Step 03
+Try it (2 minutes). Break one wire on purpose: change onDelete={handleDelete} to 
+onDelete={handleDelet}. Read what the browser tells you, then fix it.
+Step 12 — Wrap-up: the integration recipe
+You connected seven components you did not write to an API you did not change, by writing about 100 
+lines in two files. The same recipe works for every MERN project, including your course project:
+1. Run each part on its own first (the API in the browser, the components in a gallery).
+2. Read every contract and write the wiring plan: state, derived values, props, events.
+3. Make one door (api.jsx) that turns every answer into { data, error }.
+4. Put shared state in the closest common parent, and load it in useEffect.
+5. Wire one feature at a time (read → create → delete → update → filter) and test each in the 
+browser and the Network tab before the next.
+6. Change state only after the server says OK, using what it sends back.
+34</pre></details>
+            <figcaption><span>Page 34 / 35</span><span>Step 12 — Wrap-up: the integration recipe</span></figcaption>
+          </figure>
+          <figure class="pdf-page" id="wire-page-35" aria-label="Wire It Up 教程第 35 页">
+            <img src="wire-it-up-pages/page-35.jpg" alt="Wire It Up MERN Integration 教程第 35 页：Extra — One command, and going online" loading="lazy" />
+            <details class="pdf-text"><summary>本页文字版（便于检索与复制）</summary><pre>7. Compute what you can; store only what you cannot.
+B E F O R E  Y O U  O P E N  Y O U R  P U L L  R E Q U E S T
+No fetch outside api.jsx. No teammate file changed. Every handler handles error. No count or 
+filtered list in useState. .env is in .gitignore (it is: check).
+Extra — One command, and going online (after class)
+Start both servers with one command. concurrently is a free npm package. In the book-store 
+folder (above client and book-api):
+ 
+npm init -y
+npm install --save-dev concurrently
+ 
+Then add this script to that package.json, and from now on npm run dev starts both:
+ 
+&quot;scripts&quot;: {
+  &quot;dev&quot;: &quot;concurrently \&quot;npm start --prefix book-api\&quot; \&quot;npm run dev --prefix 
+client\&quot;&quot;
+}
+ 
+Going online for free. The API can be deployed on Render (free web service; the Module 8 appendix 
+shows how) and the React app on Netlify or Vercel (free plans). Your Atlas cluster is already online. The 
+only line of front-end code that changes is in .env:
+ 
+VITE_API_URL=https://your-book-api.onrender.com
+ 
+That is the payoff of the &quot;one door&quot; rule: one address, in one place.
+35</pre></details>
+            <figcaption><span>Page 35 / 35</span><span>Extra — One command, and going online</span></figcaption>
+          </figure>
+        </div>
+        </div>
+      </section>
+
       <footer class="footer">
-        基于 Module 10 工作区代码与两份 PDF 整理 · 中文教程 · 顺序结论：后端可用 → 静态 UI → Read → Delete → 路由/表单 → Create → Update → 测试 → 部署
+        基于 Module 10 工作区代码与三份 PDF 整理 · 中文教程 · 顺序结论：后端可用 → 静态 UI → Read → Delete → 路由/表单 → Create → Update → 测试 → 部署
       </footer>
     </main>
   </div>
