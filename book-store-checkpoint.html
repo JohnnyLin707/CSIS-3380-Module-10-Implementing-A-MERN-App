@@ -261,6 +261,9 @@
         <li><a href="#step10">Step 10 筛选成品</a></li>
         <li><a href="#guide">操作指南：Terminal</a></li>
         <li><a href="#compass">操作指南：Compass</a></li>
+        <li><a href="#atlas-full">Atlas 从零配置</a></li>
+        <li><a href="#atlas-revisit">重进集群拿连接串</a></li>
+        <li><a href="#shutdown">收工：关闭所有服务</a></li>
         <li><a href="#troubleshoot">故障排查</a></li>
       </ol>
       <a class="nav-cta" href="index.html">← 返回主教程</a>
@@ -639,9 +642,215 @@ npm run seed
         </div>
       </section>
 
-      <section id="troubleshoot">
+      <section id="atlas-full">
         <div class="section-head">
           <span class="section-no">11</span>
+          <h2 class="section-title">操作指南 C：MongoDB Atlas 云端配置（从零到连接串）</h2>
+        </div>
+        <div class="card">
+          <p>本机 MongoDB 已能跑通；Atlas 是"托管在云端的 MongoDB"，主要用在<strong>部署到 Vercel/Render 上线</strong>时——那些平台没有本地数据库。你不用自己装 <code>mongod</code>、不用管服务开关，<code>server.js</code> 和 Compass 连的是同一个集群，看到的数据永远一致。</p>
+          <div class="code-wrap">
+            <span class="code-label">Atlas 在链路里的位置</span>
+            <button class="copy-btn" type="button">复制</button>
+            <pre><code>浏览器 → React(5173) → api.jsx → Express(3000) → MongoDB Atlas（云）
+                                                    ↑
+                                              Compass 也连这里</code></pre>
+          </div>
+
+          <h4>1. 注册账号与创建项目</h4>
+          <p>打开 <a href="https://www.mongodb.com/atlas" target="_blank" rel="noopener">mongodb.com/atlas</a> → **Try Free** → 邮箱注册并验证 → 左侧 **Projects → New Project**，名字如 <code>CSIS3380</code>。</p>
+
+          <h4>2. 创建 M0 免费集群</h4>
+          <p>项目里点 **Create a Cluster**：Configuration 选 **M0 Free**；Provider/Region 任选（选离你近的，如 AWS <code>us-east-1</code>）；Cluster Name 默认 <code>Cluster0</code> 即可。点 **Create Deployment**，等 1–3 分钟变成绿色 **Active**。若显示 **Paused**，点 **Resume**。</p>
+          <div class="note"><strong>M0 免费集群会自动休眠</strong>，首次连接可能慢几秒，属正常现象。</div>
+
+          <h4>3. Database Access：建数据库用户（最关键）</h4>
+          <p>左侧 **Security → Database Access → Add New Database User**：</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>字段</th><th>填什么</th><th>说明</th></tr></thead>
+              <tbody>
+                <tr><td>Authentication Method</td><td>Password</td><td>用户名 + 密码方式</td></tr>
+                <tr><td>Username</td><td>如 <code>bookuser</code></td><td>自己起，记住它</td></tr>
+                <tr><td>Password</td><td>如 <code>Bookstore2026</code></td><td>建议纯字母数字，避开转义</td></tr>
+                <tr><td>Privileges</td><td>Read and write to any database</td><td>必须可写，否则 seed 和新增书会失败</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="note warn"><strong>为什么建议纯字母数字密码？</strong>密码嵌在 URL 里，特殊字符要做百分号编码：<code>@</code>→<code>%40</code>、<code>:</code>→<code>%3A</code>、<code>/</code>→<code>%2F</code>、<code>#</code>→<code>%23</code>、<code>?</code>→<code>%3F</code>、<code>%</code>→<code>%25</code>、空格→<code>%20</code>。比如 <code>Book@2026#</code> 要写成 <code>Book%402026%23</code>。课程里直接用纯字母数字最省事。</div>
+
+          <h4>4. Network Access：放行你的 IP</h4>
+          <p>左侧 **Security → Network Access → Add IP Address**：</p>
+          <ul>
+            <li><strong>课程/本机学习</strong>：点 <strong>Add Current IP Address</strong>（自动填当前公网 IP）。</li>
+            <li><strong>临时图方便</strong>：填 <code>0.0.0.0/0</code> 允许任何 IP（Atlas 会警告不安全，课程演示可以，用户名密码仍是保护）。</li>
+          </ul>
+          <div class="note danger"><strong>不做的后果：</strong>Atlas 默认拒绝一切连接，<code>server.js</code> 和 Compass 都会报 <code>Could not connect to server</code>，错误信息里往往只显示 IP 被拒。</div>
+
+          <h4>5. 拿连接串并理解每一段</h4>
+          <p>集群页点 **Connect → Connect your application** → Driver 选 **Node.js** → 复制连接串：</p>
+          <div class="code-wrap">
+            <span class="code-label">连接串模板</span>
+            <button class="copy-btn" type="button">复制</button>
+            <pre><code>mongodb+srv://USERNAME:PASSWORD@cluster0.xxxxx.mongodb.net/bookstore?retryWrites=true&amp;w=majority</code></pre>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>片段</th><th>含义</th></tr></thead>
+              <tbody>
+                <tr><td><code>mongodb+srv://</code></td><td>SRV 协议，Atlas 专用，自动解析集群节点</td></tr>
+                <tr><td><code>USERNAME:PASSWORD@</code></td><td>第 3 步建的数据库用户凭据</td></tr>
+                <tr><td><code>cluster0.xxxxx.mongodb.net</code></td><td>你的集群地址，Atlas 给的，别改</td></tr>
+                <tr><td><code>/bookstore</code></td><td><strong>数据库名</strong>：书存进这个库，不要删；模板里常是 <code>/test</code> 或空，要改成 <code>bookstore</code></td></tr>
+                <tr><td><code>?retryWrites=true&amp;w=majority</code></td><td>写入选项，保持默认</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h4>6. 粘到两个地方（必须完全相同）</h4>
+          <div class="code-wrap">
+            <span class="code-label">book-api/.env</span>
+            <button class="copy-btn" type="button">复制</button>
+            <pre><code>cd "$ROOT/checkpoints/step-10-filter/book-api"
+cat &gt; .env &lt;&lt;'EOF'
+MONGODB_URI=mongodb+srv://bookuser:Bookstore2026@cluster0.xxxxx.mongodb.net/bookstore?retryWrites=true&amp;w=majority
+PORT=3000
+EOF</code></pre>
+          </div>
+          <p>Compass 里 New Connection → URI 框粘贴<strong>同一条</strong>连接串 → Name 填 <code>bookstore-atlas</code> → Save &amp; Connect。URI 框只能有一行，<code>PORT=3000</code> 绝不能粘进去。</p>
+
+          <h4>7. 验证</h4>
+          <div class="code-wrap">
+            <span class="code-label">验证命令</span>
+            <button class="copy-btn" type="button">复制</button>
+            <pre><code>npm run seed     # Added 6 books，写入 Atlas
+npm start        # Connected to MongoDB</code></pre>
+          </div>
+          <p>浏览器打开 <code>http://localhost:3000/api/books</code> 能看到 6 本书，Compass 里 Refresh 后 <code>bookstore.books</code> 有 6 条文档，整条链路就通了。</p>
+        </div>
+      </section>
+
+      <section id="atlas-revisit">
+        <div class="section-head">
+          <span class="section-no">12</span>
+          <h2 class="section-title">操作指南 D：重进已有 Cluster 拿连接串（界面实录）</h2>
+        </div>
+        <div class="card">
+          <div class="note ok"><strong>先澄清：</strong>你要的不是 "API key"（那是 Atlas 管理 API 用的），而是**连接字符串 Connection String / SRV URI**。项目里只用后者。</div>
+
+          <h4>1. 重新进入集群</h4>
+          <p>打开 Atlas 登录 → 左侧 **Database → Clusters** → 找到之前建好的集群（如 <code>Cluster0</code> / <code>Cluster1</code>），状态绿色 **Active**，若暂停点 **Resume**。</p>
+
+          <h4>2. 找回/重置数据库用户密码</h4>
+          <p>左侧 **Security → Database Access**：记得密码就直接用；忘了就点用户右侧 **⋯ → Edit / Reset Password**，设成纯字母数字新密码并保存；没有用户就 **Add New Database User**（权限 Read and write）。这个用户名密码就是连接串里 <code>mongodb+srv://用户名:密码@…</code> 那段。</p>
+
+          <h4>3. 确认 Network Access</h4>
+          <p>左侧 **Security → Network Access**，确认列表里有当前 IP 或 <code>0.0.0.0/0</code>，没有就 **Add IP Address → Add Current IP Address**。</p>
+
+          <h4>4. Connect 界面怎么选</h4>
+          <p>集群行点 **Connect → Connect with a MongoDB URI / Connect your application**，会出现 "Choose a connection method" 页面：</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>选项</th><th>选不选</th><th>原因</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Drivers and Client Libraries</strong></td><td>✅ 选这个</td><td>后端是 Node.js + Mongoose，走 MongoDB Node.js Driver</td></tr>
+                <tr><td>Atlas SQL</td><td>否</td><td>给 SQL 工具分析数据用</td></tr>
+                <tr><td>Compass</td><td>否</td><td>会生成专用连接并尝试直接打开 Compass，和 <code>.env</code> 不完全一致</td></tr>
+                <tr><td>Shell</td><td>否</td><td><code>mongosh</code> 命令行用</td></tr>
+                <tr><td>MongoDB for VS Code</td><td>否</td><td>VS Code 插件用</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>下一步 "Connecting with MongoDB Client Library"：Language 选 **Node.js**，Client Library 就是官方 Node.js Driver。页面上的 **Compression / Enable network compression 保持默认**，不影响连接。</p>
+
+          <h4>5. 替换模板占位符</h4>
+          <p>页面给的是模板，需自己替换三处：</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>模板里的</th><th>换成</th><th>例子</th></tr></thead>
+              <tbody>
+                <tr><td><code>&lt;db_username&gt;</code> / <code>&lt;username&gt;</code></td><td>数据库用户名</td><td><code>bookuser</code></td></tr>
+                <tr><td><code>&lt;db_password&gt;</code> / <code>&lt;password&gt;</code></td><td>该用户密码</td><td><code>Bookstore2026</code></td></tr>
+                <tr><td><code>.mongodb.net/</code> 后面的空位</td><td>加数据库名</td><td><code>/bookstore</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="code-wrap">
+            <span class="code-label">替换后（推荐，带参数）</span>
+            <button class="copy-btn" type="button">复制</button>
+            <pre><code>mongodb+srv://bookuser:Bookstore2026@cluster1.6qa39ly.mongodb.net/bookstore?retryWrites=true&amp;w=majority&amp;appName=Cluster1</code></pre>
+          </div>
+          <div class="code-wrap">
+            <span class="code-label">简洁版（Legacy URI 只加库名也能连）</span>
+            <button class="copy-btn" type="button">复制</button>
+            <pre><code>mongodb+srv://bookuser:Bookstore2026@cluster1.6qa39ly.mongodb.net/bookstore</code></pre>
+          </div>
+          <p><code>appName=Cluster1</code> 留着不影响连接。密码含特殊字符同样要 URL 编码。</p>
+
+          <h4>6. 粘贴并验证</h4>
+          <ol>
+            <li>粘到 <code>book-api/.env</code> 的 <code>MONGODB_URI=</code> 后面（不加引号、不换行），<code>PORT=3000</code> 单独一行。</li>
+            <li>Compass 的 URI 框粘贴<strong>同一条</strong>，Name 填 <code>bookstore-atlas</code>，Save &amp; Connect。</li>
+            <li><code>npm run seed</code> → <code>npm start</code> → 浏览器开 <code>/api/books</code> 看到 6 本书即成功。</li>
+          </ol>
+          <div class="note danger"><strong>报错速查：</strong><code>Authentication failed</code> → 用户名/密码错或没编码，用 Atlas 的 Reset Password 改纯字母数字；<code>Could not connect to server</code> → Network Access 没放行 IP；连上但空库 → 没跑 seed 或库名不是 <code>bookstore</code>；首次慢 → M0 休眠唤醒，正常。发连接串给别人问问题前，务必把密码打码。</div>
+        </div>
+      </section>
+
+      <section id="shutdown">
+        <div class="section-head">
+          <span class="section-no">13</span>
+          <h2 class="section-title">收工：关闭 Terminal 与 Compass 的全部运行</h2>
+        </div>
+        <div class="card">
+          <p>测试完成后，共有三个东西在跑：终端里的后端、终端里的前端、MongoDB Compass 应用。按下面关。</p>
+
+          <h4>1. 关闭终端里的两个服务（Ctrl + C）</h4>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>终端</th><th>运行的命令</th><th>怎么关</th></tr></thead>
+              <tbody>
+                <tr><td>终端 1</td><td><code>npm start</code>（后端）</td><td>点该窗口，按 <code>Control + C</code></td></tr>
+                <tr><td>终端 2</td><td><code>npm run dev</code>（前端）</td><td>点该窗口，按 <code>Control + C</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>看到提示符重新出现（如 <code>johnnylin@MacBook-Air book-api %</code>）就说明停了。验证：</p>
+          <div class="code-wrap">
+            <span class="code-label">端口检查（应无输出）</span>
+            <button class="copy-btn" type="button">复制</button>
+            <pre><code>lsof -nP -iTCP:3000 -sTCP:LISTEN
+lsof -nP -iTCP:5173 -sTCP:LISTEN</code></pre>
+          </div>
+
+          <h4>2. 关闭 MongoDB Compass</h4>
+          <p>三种方式任选：<code>Command + Q</code>；菜单栏 **MongoDB Compass → Quit MongoDB Compass**；Dock 图标右键 → **Quit**。关闭后所有 helper 进程会一起退出，不用一个个关。</p>
+
+          <h4>3. 可选：关闭本地 MongoDB 服务</h4>
+          <p>如果已改用 Atlas，本地 MongoDB 可停掉省内存：</p>
+          <div class="code-wrap">
+            <span class="code-label">停止本地 mongod</span>
+            <button class="copy-btn" type="button">复制</button>
+            <pre><code>brew services stop mongodb-community@8.0
+lsof -nP -iTCP:27017 -sTCP:LISTEN   # 应无输出</code></pre>
+          </div>
+          <div class="note"><strong>停掉不会删数据</strong>，只是关服务。以后想切回本地，运行 <code>brew services start mongodb-community@8.0</code> 即可。若还要本地练习，可以先不停。</div>
+
+          <h4>4. 可选：清理残留进程</h4>
+          <div class="code-wrap">
+            <span class="code-label">强制清理（大扫除）</span>
+            <button class="copy-btn" type="button">复制</button>
+            <pre><code>pkill -f "node --watch server.js"
+pkill -f "vite"
+lsof -nP -iTCP:3000 -iTCP:5173 -iTCP:27017 -sTCP:LISTEN</code></pre>
+          </div>
+          <div class="note ok"><strong>日常只需记住前两步：</strong>终端 <code>Ctrl + C</code>，Compass <code>Cmd + Q</code>。本地 MongoDB 和残留进程属于"大扫除"，需要时再做。</div>
+        </div>
+      </section>
+
+      <section id="troubleshoot">
+        <div class="section-head">
+          <span class="section-no">14</span>
           <h2 class="section-title">故障排查：按这个顺序看</h2>
         </div>
         <div class="card">
