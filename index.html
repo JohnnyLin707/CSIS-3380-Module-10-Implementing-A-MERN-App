@@ -762,6 +762,22 @@
             </table>
           </div>
           <div class="code-wrap">
+            <span class="code-label">bash · 从零创建 React + Vite 前端</span>
+            <button class="copy-btn" type="button">复制</button>
+            <pre><code># 先确认 Node.js 和 npm 已安装
+node -v
+npm -v
+
+# 在项目父目录运行；这会新建 client/ 文件夹
+npm create vite@latest client -- --template react
+# 如果提示 "Ok to proceed? (y)"，输入 y 并按 Enter
+
+cd client
+npm install
+npm run dev</code></pre>
+          </div>
+          <div class="note">启动后按终端显示的本地地址（通常是 <code>http://localhost:5173/</code>）打开浏览器。若提示找不到 <code>node</code> 或 <code>npm</code>，先安装 Node.js LTS 并重新打开终端。本仓库的 Todo 示例前端已经在 <code>MERN Example Step-by-Step- Vite/myapp/</code>，学习现有示例时不必再次创建 <code>client/</code>；进入该目录后执行下面的安装与启动命令即可。</div>
+          <div class="code-wrap">
             <span class="code-label">bash · 本地启动两个终端</span>
             <button class="copy-btn" type="button">复制</button>
             <pre><code># 终端 1：后端 API（默认 http://localhost:3000）
